@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Mail, MapPin, Phone, Zap } from 'lucide-react';
+import SafeEmailLink from '@/components/SafeEmailLink';
 
 export const metadata: Metadata = {
   title: 'Contact All USA Lottery | Support & Result Inquiries',
@@ -37,9 +38,11 @@ export default function ContactPage() {
             <Mail size={32} />
           </div>
           <h3 className="text-lg font-black text-[#0f172a] uppercase tracking-widest mb-4">Email Us</h3>
-          <a href="mailto:mahmahesh1980@gmail.com" className="text-[#f59e0b] font-black text-lg hover:underline break-all">
-            mahmahesh1980@gmail.com
-          </a>
+          <SafeEmailLink
+            user="mahmahesh1980"
+            domain="gmail.com"
+            className="text-[#f59e0b] font-black text-lg hover:underline break-all"
+          />
           <p className="text-slate-400 text-xs mt-4 uppercase font-bold tracking-widest">Response within 24 hours</p>
         </div>
 

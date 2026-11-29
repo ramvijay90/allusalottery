@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SafeEmailLink from '@/components/SafeEmailLink';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions | All USA Lottery',
@@ -46,7 +47,8 @@ export default function TermsPage() {
         <section>
           <h2 className="text-2xl font-black text-[#0f172a] mb-4">5. Contact Information</h2>
           <p>
-            For any clarifications regarding these terms, please reach out to **mahmahesh1980@gmail.com**.
+            For any clarifications regarding these terms, please reach out to{' '}
+            <SafeEmailLink user="mahmahesh1980" domain="gmail.com" className="font-bold text-[#0f172a] hover:underline" />.
           </p>
         </section>
       </div>

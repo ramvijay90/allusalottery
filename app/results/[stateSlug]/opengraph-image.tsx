@@ -5,6 +5,7 @@ import State from '@/models/State';
 export const alt = 'State Lottery Results Today Live | Official Winning Numbers';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+export const revalidate = 300;
 
 export default async function Image({ params }: { params: Promise<{ stateSlug: string }> }) {
   const { stateSlug } = await params;

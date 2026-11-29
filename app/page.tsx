@@ -5,6 +5,7 @@ import State from '@/models/State';
 import Game from '@/models/Game';
 import { estimateCashOptionLabel } from '@/lib/gamePayoutsAndSchedule';
 import SchemeSearchBar from '@/components/SchemeSearchBar';
+import HomeStatesGrid from '@/components/HomeStatesGrid';
 import HomeSeoContent from '@/components/HomeSeoContent';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import SidebarAd from '@/components/ads/SidebarAd';
@@ -236,9 +237,8 @@ export const metadata = {
   }
 };
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ country?: string }> }) {
-  const { country } = await searchParams;
-  const states = await getStates(country);
+export default async function Home() {
+  const states = await getStates();
   const jackpotGames = await getTopJackpots();
 
   const websiteSchema = {
@@ -315,15 +315,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       {/* Hero Section */}
-      <section className="relative bg-[#0f172a] py-20 md:py-28 pb-32">
-        {/* Background Effects */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/20 rounded-full blur-[120px]"></div>
-          <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-amber-600/10 rounded-full blur-[100px]"></div>
-        </div>
-
+      <section className="relative bg-[#0f172a] bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(217,119,6,0.12),transparent_55%)] py-20 md:py-28 pb-32">
         <div className="container mx-auto px-4 relative z-20 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-4 py-2 rounded-full mb-6">
             <Zap size={14} className="text-[#f59e0b]" />
             <span className="text-xs font-bold text-white uppercase tracking-widest">Live Results & Updates</span>
           </div>
@@ -331,7 +325,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             USA Lottery Results Today & <br />
             <span className="text-[#f59e0b]">Live Winning Numbers</span>
           </h1>
-          <p className="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-8 font-medium">
+          <p className="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-8 font-medium">
             Verified live lottery results, prize payouts, 2026 visual charts &amp; scheme search across USA, Canada, UK, Europe, Australia, New Zealand &amp; Africa.
           </p>
 
@@ -341,10 +335,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </div>
 
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="#states" className="bg-[#f59e0b] hover:bg-amber-500 text-[#0f172a] px-8 py-4 rounded-xl font-black transition-all shadow-xl shadow-amber-900/40 active:scale-95 flex items-center gap-2">
+            <Link href="#states" className="bg-[#f59e0b] hover:bg-amber-500 text-[#0f172a] px-8 py-4 rounded-xl font-black transition-colors shadow-xl shadow-amber-900/40 active:scale-95 flex items-center gap-2">
               <MapPin size={20} /> BROWSE BY STATE
             </Link>
-            <Link href="#jackpots" className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-8 py-4 rounded-xl font-bold backdrop-blur-sm transition-all flex items-center gap-2">
+            <Link href="#jackpots" className="bg-white/10 hover:bg-white/15 border border-white/15 text-white px-8 py-4 rounded-xl font-bold transition-colors flex items-center gap-2">
               <Trophy size={20} className="text-[#f59e0b]" /> TOP JACKPOTS
             </Link>
           </div>
@@ -400,49 +394,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </aside>
 
         {/* Center Main Content Column */}
-        <main className="flex-1 w-full min-w-0 max-w-6xl mx-auto space-y-12">
-          {/* States Grid */}
-          <section id="states">
-            <div className="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
-              <h2 className="text-3xl font-black text-[#0f172a] tracking-tight flex items-center gap-3">
-                <span className="w-1.5 h-8 bg-[#f59e0b] rounded-full block"></span>
-                {country ? `${country} Results` : 'Browse by State'}
-              </h2>
-              {country && (
-                <Link href="/" className="text-sm font-bold text-slate-400 hover:text-[#0f172a] transition-all flex items-center gap-2">
-                  &times; CLEAR FILTER
-                </Link>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {states.length === 0 ? (
-                <div className="col-span-full text-center py-20 bg-white rounded-3xl border-2 border-dashed border-slate-200 text-slate-400">
-                  <h3 className="font-bold text-xl mb-2">Initialize Database</h3>
-                  <p className="text-sm">Run the scraper to see state results here.</p>
-                </div>
-              ) : (
-                states.map((state: any) => {
-                  const abbr = STATE_ABBREVIATIONS[state.slug] || state.slug.substring(0, 2).toUpperCase();
-                  return (
-                    <Link
-                      href={`/results/${state.slug}`}
-                      key={state._id}
-                      className="group bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#f59e0b]/30 transition-all flex items-center justify-between"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-slate-50 text-[#0f172a] flex items-center justify-center font-black text-sm group-hover:bg-[#0f172a] group-hover:text-[#f59e0b] transition-all shadow-inner">
-                          {abbr}
-                        </div>
-                        <span className="font-bold text-slate-700 group-hover:text-[#0f172a]">{state.name}</span>
-                      </div>
-                      <ArrowRight size={16} className="text-slate-300 group-hover:text-[#f59e0b] group-hover:translate-x-1 transition-all" />
-                    </Link>
-                  );
-                })
-              )}
-            </div>
-          </section>
+        <div className="flex-1 w-full min-w-0 max-w-6xl mx-auto space-y-12">
+          {/* States Grid (Client filterable with SSR full list -> Zero CLS & Static ISR) */}
+          <HomeStatesGrid states={states} abbreviations={STATE_ABBREVIATIONS} />
 
           {/* In-Feed Responsive Ad Banner */}
           <InFeedAd />
@@ -452,7 +406,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
           {/* Multiplex Bottom Grid Ad */}
           <MultiplexAd />
-        </main>
+        </div>
 
         {/* Right Sticky Sidebar - Desktop Only */}
         <aside className="hidden xl:block w-72 shrink-0 sticky top-24 self-start space-y-6">

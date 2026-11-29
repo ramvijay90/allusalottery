@@ -6,6 +6,7 @@ import State from '@/models/State';
 export const alt = 'Lottery Game Winning Numbers & Draw History';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+export const revalidate = 300;
 
 export default async function Image({ params }: { params: Promise<{ stateSlug: string; gameSlug: string }> }) {
   const { stateSlug, gameSlug } = await params;

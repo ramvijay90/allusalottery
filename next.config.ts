@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   compress: true, // Native equivalent of WP Rocket Enable Compression (GZIP/Brotli)
+  experimental: {
+    inlineCss: true, // Inline small Tailwind CSS directly to eliminate render-blocking stylesheet request
+  },
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 3600,
     remotePatterns: [
       {
         protocol: 'https',
@@ -69,7 +74,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/tag/:slug*',
-        destination: '/results',
+        destination: '/live-results',
         permanent: true,
       },
       {

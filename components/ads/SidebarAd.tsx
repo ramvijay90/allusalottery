@@ -7,7 +7,7 @@ export default function SidebarAd() {
     <AdUnit
       slotId="4374741031"
       format="auto"
-      className="py-2 min-h-[300px] sm:min-h-[600px]"
+      className="py-2 !h-[600px]"
     />
   );
 }

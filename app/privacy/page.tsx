@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SafeEmailLink from '@/components/SafeEmailLink';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | All USA Lottery',
@@ -41,7 +42,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-2xl font-black text-[#0f172a] mb-4">4. Contact Us</h2>
           <p>
-            If you have any questions about this Privacy Policy, you can contact us at: **mahmahesh1980@gmail.com**
+            If you have any questions about this Privacy Policy, you can contact us at:{' '}
+            <SafeEmailLink user="mahmahesh1980" domain="gmail.com" className="font-bold text-[#0f172a] hover:underline" />
           </p>
         </section>
       </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SafeEmailLink from '@/components/SafeEmailLink';
 import React from 'react';
 
 export const metadata: Metadata = {
@@ -124,7 +125,7 @@ export default function KhazaanaPrivacyPolicy() {
           <h2 className="text-2xl font-black text-[#0f172a] mb-6">Contact Us</h2>
           <p className="mb-4">If you have any questions or suggestions regarding this Privacy Policy, please contact:</p>
           <div className="inline-block px-6 py-3 bg-[#0f172a] text-[#f59e0b] rounded-xl font-black">
-            ramvijaycse90@gmail.com
+            <SafeEmailLink user="ramvijaycse90" domain="gmail.com" className="hover:underline" />
           </div>
         </section>
       </div>

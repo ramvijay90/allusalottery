@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Calendar, Clock, Download, Flame, HelpCircle, ShieldCheck, Sparkles, TrendingUp, Trophy, Zap } from 'lucide-react';
+import { Download, Flame, HelpCircle, ShieldCheck, Sparkles, TrendingUp, Zap } from 'lucide-react';
 
 export default function HomeSeoContent() {
   const schedule = [
@@ -38,7 +38,7 @@ export default function HomeSeoContent() {
   ];
 
   return (
-    <section className="container mx-auto px-4 py-16 my-16 bg-white rounded-3xl shadow-xl border-2 border-slate-200">
+    <section className="perf-defer-render container mx-auto px-4 py-12 my-12 bg-white rounded-3xl shadow-xl border-2 border-slate-200">
       <div className="max-w-5xl mx-auto space-y-12 text-slate-800">
         
         {/* Main Section Header */}
@@ -71,6 +71,7 @@ export default function HomeSeoContent() {
             </div>
             <Link
               href="/live-results"
+              prefetch={false}
               className="inline-flex items-center gap-2 text-xs font-black text-amber-700 hover:text-amber-800 uppercase tracking-wider group"
             >
               <span>Explore Live Drawing Feeds</span>
@@ -92,6 +93,7 @@ export default function HomeSeoContent() {
             </div>
             <Link
               href="/results/ca/powerball"
+              prefetch={false}
               className="inline-flex items-center gap-2 text-xs font-black text-slate-900 hover:text-amber-600 uppercase tracking-wider group"
             >
               <span>View Official Powerball Chart</span>
@@ -172,9 +174,8 @@ export default function HomeSeoContent() {
               <tbody className="divide-y divide-slate-200">
                 {schedule.map((row, idx) => (
                   <tr key={row.day} className={`hover:bg-amber-50/50 transition-colors ${idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white'}`}>
-                    <td className="py-3 px-4 font-black text-slate-900 flex items-center gap-2">
-                      <Clock size={14} className="text-[#f59e0b]" />
-                      <span>{row.day}</span>
+                    <td className="py-3 px-4 font-black text-slate-900 whitespace-nowrap">
+                      {row.day}
                     </td>
                     <td className="py-3 px-4 font-bold text-slate-800">
                       {row.games.join(' • ')}
@@ -208,12 +209,14 @@ export default function HomeSeoContent() {
               <div className="flex flex-wrap gap-2 text-xs font-black">
                 <Link
                   href="/results/ca/powerball"
+                  prefetch={false}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition-all"
                 >
                   Download Powerball Chart →
                 </Link>
                 <Link
                   href="/results/on/lotto-max"
+                  prefetch={false}
                   className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-amber-300 transition-all"
                 >
                   Download Lotto Max Chart →
@@ -250,6 +253,7 @@ export default function HomeSeoContent() {
             <span className="text-xs text-slate-500 font-bold">Need a balanced set of numbers for tonight&apos;s draw?</span>
             <Link
               href="/lucky-number-generator"
+              prefetch={false}
               className="px-4 py-2 rounded-xl bg-[#0f172a] text-white hover:bg-slate-800 text-xs font-black uppercase tracking-wider transition-all"
             >
               Generate Lucky Numbers →
@@ -276,6 +280,7 @@ export default function HomeSeoContent() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   className="p-3 rounded-2xl bg-slate-50 hover:bg-amber-500 hover:text-slate-950 border border-slate-200 hover:border-amber-600 transition-all group flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between">
@@ -300,6 +305,7 @@ export default function HomeSeoContent() {
                 <Link
                   key={st.href}
                   href={st.href}
+                  prefetch={false}
                   className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white text-xs font-bold transition-all border border-slate-200"
                 >
                   {st.name} ({st.code})
@@ -307,12 +313,14 @@ export default function HomeSeoContent() {
               ))}
               <Link
                 href="/live-results"
+                prefetch={false}
                 className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-sm transition-all"
               >
                 🔴 All Live Feeds →
               </Link>
               <Link
                 href="/guides/how-to-claim-lottery-anonymously"
+                prefetch={false}
                 className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-all"
               >
                 Winner Tax &amp; Anonymity Guide →

@@ -364,6 +364,9 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     </div>
                 </div>
 
+                {/* Before Content Ad (Placed near top fold above Chart Card for stronger mobile viewability) */}
+                <BeforeContentAd />
+
                 {/* Visual Image Preview & Printable Download for Google Discover / Images (Klsite Style) */}
                 <ChartImagePreview
                     imageSrc={`/results/${state.slug}/${game.slug}/opengraph-image`}
@@ -371,9 +374,6 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     title={`${state.name} ${game.name} Chart 2026`}
                     downloadFileName={`${state.slug}-${game.slug}-chart-2026.png`}
                 />
-
-                {/* Before Content Ad */}
-                <BeforeContentAd />
 
                 {/* Latest Result Hero Card - Matching High-End OG Card Design */}
                 <div className="relative bg-gradient-to-br from-[#0a1128] via-[#102046] to-[#050b18] text-white rounded-[32px] p-6 sm:p-10 md:p-12 shadow-2xl mb-12 sm:mb-16 overflow-hidden border border-white/10 text-center">
@@ -448,8 +448,8 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     </div>
 
                     {/* Ambient Radial Lights */}
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/15 rounded-full blur-[100px] pointer-events-none"></div>
-                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+                    <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] pointer-events-none"></div>
+                    <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,transparent_70%)] pointer-events-none"></div>
                 </div>
 
                 {/* History & Interactive Winning Chart Section */}
@@ -651,7 +651,8 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                                     <p className="text-xs text-slate-500 font-medium">Explore live winning numbers, draw archives, and charts for all {state.name} games</p>
                                 </div>
                                 <Link 
-                                    href={`/results/${state.slug}`} 
+                                    href={`/results/${state.slug}`}
+                                    prefetch={false}
                                     className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#f59e0b] hover:text-[#d97706] uppercase tracking-wider"
                                 >
                                     View All {state.name} Games &rarr;
@@ -663,6 +664,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                                     <Link 
                                         key={sib.slug} 
                                         href={`/results/${state.slug}/${sib.slug}`}
+                                        prefetch={false}
                                         className="group p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition-all hover:shadow-md flex flex-col justify-between"
                                     >
                                         <div>

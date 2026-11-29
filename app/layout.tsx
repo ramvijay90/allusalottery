@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
-import { Plus_Jakarta_Sans, Outfit } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Link from 'next/link';
-import { Lock, Trophy, Zap } from 'lucide-react';
 import MobileMenu from '@/components/MobileMenu';
+import DeferredAdSense from '@/components/DeferredAdSense';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'] });
-const outfit = Outfit({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://allusalottery.com'),
@@ -72,17 +70,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
-        <link rel="icon" href="/icon.png?v=3" type="image/png" sizes="32x32" />
-        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
+        <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
+        <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>
       <body suppressHydrationWarning className={`${jakarta.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
-        <Script 
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8960486737984002" 
-          crossOrigin="anonymous"
-          strategy="lazyOnload"
-        />
+        <DeferredAdSense />
         {/* Header */}
         <header className="glass sticky top-0 z-50 border-b border-slate-200/50">
           <div className="container mx-auto px-4 h-20 flex items-center justify-between">
@@ -199,7 +194,7 @@ export default function RootLayout({
                 &copy; {new Date().getFullYear()} ALLUSALOTTERY.COM. ALL RIGHTS RESERVED.
               </p>
               <div className="flex gap-6">
-                <Link href="/contact" className="text-slate-600 hover:text-[#f59e0b] text-[10px] font-black uppercase tracking-[0.2em] transition-colors">Support: mahmahesh1980@gmail.com</Link>
+                <Link href="/contact" className="text-slate-400 hover:text-[#f59e0b] text-[10px] font-black uppercase tracking-[0.2em] transition-colors">Contact Support</Link>
               </div>
             </div>
           </div>

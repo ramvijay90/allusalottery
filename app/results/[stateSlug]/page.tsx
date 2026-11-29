@@ -376,13 +376,13 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                                     <div className="flex items-center gap-5">
                                         {game.imageUrl && (
-                                            <div className="flex-shrink-0 bg-white p-2 border border-slate-100 rounded-xl shadow-sm">
-                                                <Image src={game.imageUrl} alt={`${game.name} Logo`} width={140} height={60} className="h-10 md:h-12 w-auto object-contain" />
+                                            <div className="flex-shrink-0 w-24 md:w-28 h-14 md:h-16 flex items-center justify-center bg-white p-2 border border-slate-100 rounded-xl shadow-sm">
+                                                <Image src={game.imageUrl} alt={`${game.name} Logo`} width={96} height={48} className="w-full h-full object-contain" />
                                             </div>
                                         )}
                                         <div>
                                             <h2 className="text-2xl font-black text-[#0f172a] tracking-tight group">
-                                                <Link href={`/results/${state.slug}/${game.slug}`} className="hover:text-[#f59e0b] transition-colors">
+                                                <Link href={`/results/${state.slug}/${game.slug}`} prefetch={false} className="hover:text-[#f59e0b] transition-colors">
                                                     {game.name}
                                                 </Link>
                                             </h2>
@@ -420,16 +420,16 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Result Cached</span>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <Link href={`/results/${state.slug}/${game.slug}/lucky-numbers`} className="bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        <Link href={`/results/${state.slug}/${game.slug}/lucky-numbers`} prefetch={false} className="bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             Lucky Numbers
                                         </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}/chart`} className="bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        <Link href={`/results/${state.slug}/${game.slug}/chart`} prefetch={false} className="bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             2026 Chart
                                         </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}/history`} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        <Link href={`/results/${state.slug}/${game.slug}/history`} prefetch={false} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             History
                                         </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}`} className="bg-slate-50 hover:bg-[#0f172a] text-slate-600 hover:text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
+                                        <Link href={`/results/${state.slug}/${game.slug}`} prefetch={false} className="bg-slate-50 hover:bg-[#0f172a] text-slate-600 hover:text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
                                             Past Results <ChevronRight size={14} />
                                         </Link>
                                     </div>

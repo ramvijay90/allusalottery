@@ -77,10 +77,12 @@ const STATE_ABBREVIATIONS: { [key: string]: string } = {
   westvirginia: 'WV',
   wisconsin: 'WI',
   wyoming: 'WY',
+  ac: 'AC',
   atlantic: 'ATL',
   bc: 'BC',
   ontario: 'ON',
   quebec: 'QC',
+  wc: 'WC',
   western: 'WES',
   'au-nsw': 'NSW',
   'au-vic': 'VIC',
@@ -250,12 +252,12 @@ export default async function LiveResultsPage() {
                             <div className="bg-white rounded-[24px] border border-slate-100 hover:border-slate-300 shadow-sm hover:shadow-xl transition-all p-6 group">
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6 border-b border-dashed border-slate-100 pb-6">
                                     <div className="flex items-center gap-5">
-                                        <Link href={`/results/${game.stateSlug}`} className="flex-shrink-0 w-16 h-16 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-sm font-black text-[#0f172a] shadow-inner hover:bg-[#0f172a] hover:text-white transition-colors">
+                                        <Link href={`/results/${game.stateSlug}`} prefetch={false} className="flex-shrink-0 w-16 h-16 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-sm font-black text-[#0f172a] shadow-inner hover:bg-[#0f172a] hover:text-white transition-colors">
                                             {abbr}
                                         </Link>
                                         <div>
                                             <h2 className="text-2xl font-black text-[#0f172a] tracking-tight group-hover:text-red-600 transition-colors">
-                                                <Link href={`/results/${game.stateSlug}/${game.slug}`}>
+                                                <Link href={`/results/${game.stateSlug}/${game.slug}`} prefetch={false}>
                                                     {game.name}
                                                 </Link>
                                             </h2>
@@ -277,8 +279,11 @@ export default async function LiveResultsPage() {
 
                                 {/* Balls */}
                                 <div className="flex flex-wrap items-center gap-3 mb-6 px-2">
-                                    {(game.numbers || []).filter((num: string) => /^\d+$/.test(num.trim())).map((num: string, idx: number) => (
-                                        <span key={`n-${idx}`} className="w-12 h-12 bg-white border-2 border-slate-200 text-[#0f172a] text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform">
+                                    {(game.numbers || [])
+                                        .map((n: string) => String(n).trim())
+                                        .filter((num: string) => num.length > 0 && num.length <= 20 && !/^[+-]\d+$/.test(num) && !/^official$/i.test(num))
+                                        .map((num: string, idx: number) => (
+                                        <span key={`n-${idx}`} className="min-w-[3rem] px-2.5 h-12 bg-white border-2 border-slate-200 text-[#0f172a] text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform">
                                             {num}
                                         </span>
                                     ))}
@@ -295,7 +300,7 @@ export default async function LiveResultsPage() {
                                 </div>
 
                                 <div className="flex justify-end pr-2">
-                                    <Link href={`/results/${game.stateSlug}/${game.slug}`} className="text-xs font-black text-slate-400 hover:text-[#0f172a] uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                    <Link href={`/results/${game.stateSlug}/${game.slug}`} prefetch={false} className="text-xs font-black text-slate-400 hover:text-[#0f172a] uppercase tracking-widest flex items-center gap-1 transition-colors">
                                         View History <ChevronRight size={14} />
                                     </Link>
                                 </div>

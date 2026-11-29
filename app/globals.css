@@ -48,4 +48,9 @@
   .ball-gold {
     @apply bg-amber-500 border-2 border-amber-600 text-white shadow-amber-900/20;
   }
+
+  .perf-defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 900px;
+  }
 }

@@ -192,7 +192,7 @@ export async function scrapeCanadaLotteries(): Promise<CanadaScrapeResult> {
         }
 
         const { scrapeCanadaProvincialAddons } = await import('@/lib/scrapers/canadaProvincialScraper');
-        const addonRes = await scrapeCanadaProvincialAddons();
+        const addonRes = await scrapeCanadaProvincialAddons(html);
         updatedCount += addonRes.updatedCount;
         updatedGames.push(...addonRes.updatedGames);
 

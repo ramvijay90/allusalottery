@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Download, Eye, ExternalLink, Share2 } from 'lucide-react';
+import { Download, Eye, Share2 } from 'lucide-react';
 
 interface ChartImagePreviewProps {
   imageSrc: string;
@@ -46,14 +46,17 @@ export default function ChartImagePreview({
     <div className="flex flex-col items-center justify-center my-8 w-full max-w-4xl mx-auto">
       {/* High-Impact Visual Image Card */}
       <div className="relative group overflow-hidden rounded-3xl shadow-2xl border border-slate-100 bg-[#0f172a] w-full aspect-[1200/630]">
-        <img
+        <Image
           src={imageSrc}
           alt={altText}
           title={title}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          loading="eager"
           width={1200}
           height={630}
+          sizes="(max-width: 768px) 100vw, 896px"
+          quality={75}
+          priority
+          fetchPriority="high"
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
         {/* Hover Action Overlay */}

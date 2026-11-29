@@ -289,28 +289,6 @@ export default function GameChartAnalytics({
     const hotNumbers = sortedFreq.slice(0, 6);
     const coldNumbers = [...sortedFreq].reverse().slice(0, 6);
 
-    // 2. Pending / Overdue Numbers Calculation (Like Klsite PendingChart)
-    // Find how many draws have elapsed since each number was last seen
-    const pendingMap: Record<string, { drawsAgo: number; lastDate: string }> = {};
-    
-    // Sort draws descending
-    const descDraws = [...history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    
-    // Check all numbers that have ever appeared
-    Object.keys(freqMap).forEach((num) => {
-      const index = descDraws.findIndex((d) => d.numbers.includes(num));
-      if (index !== -1) {
-        pendingMap[num] = {
-          drawsAgo: index,
-          lastDate: descDraws[index].date,
-        };
-      }
-    });
-
-    const pendingList = Object.entries(pendingMap)
-      .map(([number, info]) => ({ number, ...info }))
-      .sort((a, b) => b.drawsAgo - a.drawsAgo); // most overdue first
-
     return {
       hotNumbers,
       coldNumbers,
@@ -318,10 +296,28 @@ export default function GameChartAnalytics({
       monthlyGroups,
       yearlyGroups,
       weekdayGroups,
-      pendingList,
       totalDraws,
     };
   }, [history]);
+
+  // Compute Pending / Overdue Numbers only when Pending tab is active (single O(N) pass)
+  const pendingList = useMemo(() => {
+    if (activeTab !== 'pending') return [];
+    const descDraws = [...history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const pendingMap = new Map<string, { drawsAgo: number; lastDate: string }>();
+
+    descDraws.forEach((draw, index) => {
+      draw.numbers.forEach((num) => {
+        if (!pendingMap.has(num)) {
+          pendingMap.set(num, { drawsAgo: index, lastDate: draw.date });
+        }
+      });
+    });
+
+    return Array.from(pendingMap.entries())
+      .map(([number, info]) => ({ number, ...info }))
+      .sort((a, b) => b.drawsAgo - a.drawsAgo);
+  }, [history, activeTab]);
 
   // Deep Archive Years list from current year down to 2005
   const availableYears = useMemo(() => {
@@ -1165,7 +1161,7 @@ export default function GameChartAnalytics({
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
-                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} Overdue Numbers:\n` + analytics.pendingList.slice(0, 10).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} Overdue Numbers:\n` + pendingList.slice(0, 10).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 border border-slate-300 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Copy Overdue Numbers"
               >
@@ -1173,7 +1169,7 @@ export default function GameChartAnalytics({
                 <span className="whitespace-nowrap">Copy Overdue</span>
               </button>
               <button
-                onClick={() => handleShareWhatsApp(`🔥 *${stateName} ${gameName} Top Overdue Numbers:*\n` + analytics.pendingList.slice(0, 8).map((p, i) => `${i+1}. Ball *${p.number}* - ${p.drawsAgo} draws ago`).join('\n') + `\n\nCheck live overdue chart:\n${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleShareWhatsApp(`🔥 *${stateName} ${gameName} Top Overdue Numbers:*\n` + pendingList.slice(0, 8).map((p, i) => `${i+1}. Ball *${p.number}* - ${p.drawsAgo} draws ago`).join('\n') + `\n\nCheck live overdue chart:\n${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Share Overdue Numbers on WhatsApp"
               >
@@ -1181,7 +1177,7 @@ export default function GameChartAnalytics({
                 <span className="whitespace-nowrap">WhatsApp</span>
               </button>
               <button
-                onClick={() => handleOpenShareModal(`🔥 *${stateName} ${gameName} Overdue Numbers:*\n` + analytics.pendingList.slice(0, 8).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n'))}
+                onClick={() => handleOpenShareModal(`🔥 *${stateName} ${gameName} Overdue Numbers:*\n` + pendingList.slice(0, 8).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n'))}
                 className="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Share Overdue Numbers via Apps"
               >
@@ -1192,7 +1188,7 @@ export default function GameChartAnalytics({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {analytics.pendingList.map((item, idx) => {
+            {pendingList.map((item, idx) => {
               const isCriticallyPending = item.drawsAgo >= 15;
               const isModerate = item.drawsAgo >= 8 && item.drawsAgo < 15;
 

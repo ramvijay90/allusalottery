@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { isBlocked, setupAICPListener } from '@/lib/aicp';
 
 interface AdUnitProps {
@@ -10,7 +11,7 @@ interface AdUnitProps {
   className?: string;
 }
 
-export default function AdUnit({
+function AdSlotInner({
   slotId,
   format = 'auto',
   layoutKey,
@@ -42,9 +43,12 @@ export default function AdUnit({
     if (!container) return;
 
     const pushAd = () => {
-      if (isPushedRef.current) return;
+      if (isPushedRef.current || !containerRef.current || !adRef.current) return;
+      // Skip hidden containers (e.g., hidden xl:block sidebars on <1280px screens)
+      if (containerRef.current.offsetWidth === 0) return;
+
       try {
-        if (adRef.current && !adRef.current.hasAttribute('data-adsbygoogle-status')) {
+        if (!adRef.current.hasAttribute('data-adsbygoogle-status')) {
           // @ts-ignore
           (window.adsbygoogle = window.adsbygoogle || []).push({});
           isPushedRef.current = true;
@@ -54,31 +58,43 @@ export default function AdUnit({
       }
     };
 
+    let io: IntersectionObserver | null = null;
+    let isVisible = !('IntersectionObserver' in window);
+
+    const tryTrigger = () => {
+      if (!isVisible) return;
+      if ((window as any).__adsenseInjected) {
+        pushAd();
+      }
+    };
+
+    const handleReady = () => {
+      tryTrigger();
+    };
+    window.addEventListener('adsense-ready', handleReady);
+
     if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
+      io = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            pushAd();
-            observer.disconnect();
+            isVisible = true;
+            tryTrigger();
+            io?.disconnect();
           }
         },
-        { rootMargin: '300px' }
+        { rootMargin: '400px' }
       );
-
-      observer.observe(container);
-      return () => observer.disconnect();
+      io.observe(container);
     } else {
-      pushAd();
+      tryTrigger();
     }
 
-    // MutationObserver to hide unfilled ads without collapsing layout height
+    // MutationObserver hides unfilled ads via visibility without shifting document layout
     let mutationObserver: MutationObserver | null = null;
     if (adRef.current && 'MutationObserver' in window) {
       mutationObserver = new MutationObserver(() => {
-        if (adRef.current?.getAttribute('data-ad-status') === 'unfilled') {
-          if (containerRef.current) {
-            containerRef.current.style.visibility = 'hidden';
-          }
+        if (adRef.current?.getAttribute('data-ad-status') === 'unfilled' && containerRef.current) {
+          containerRef.current.style.visibility = 'hidden';
         }
       });
       mutationObserver.observe(adRef.current, {
@@ -88,7 +104,9 @@ export default function AdUnit({
     }
 
     return () => {
+      io?.disconnect();
       mutationObserver?.disconnect();
+      window.removeEventListener('adsense-ready', handleReady);
     };
   }, [blocked]);
 
@@ -96,18 +114,19 @@ export default function AdUnit({
     return null;
   }
 
-  const minHeightClass =
+  // Strictly lock height to prevent AdSense expansion from shifting footer or surrounding sections
+  const fixedHeightClass =
     format === 'autorelaxed'
-      ? 'min-h-[280px]'
+      ? 'h-[280px]'
       : format === 'fluid'
-      ? 'min-h-[140px]'
-      : 'min-h-[250px]';
+      ? 'h-[140px]'
+      : 'h-[250px]';
 
   return (
     <div
       ref={containerRef}
-      className={`ad-container my-6 w-full text-center overflow-hidden flex flex-col items-center justify-center rounded-2xl bg-slate-50/50 border border-slate-100/60 p-2 ${minHeightClass} ${className}`}
-      style={{ contain: 'layout paint' }}
+      className={`ad-container my-6 w-full text-center overflow-hidden flex flex-col items-center justify-center rounded-2xl bg-slate-50/50 border border-slate-100/60 p-2 ${fixedHeightClass} ${className}`}
+      style={{ contain: 'layout size paint' }}
     >
       <span className="text-[10px] text-slate-400 block mb-1 uppercase tracking-wider font-semibold">
         Advertisement
@@ -118,10 +137,19 @@ export default function AdUnit({
         style={{ display: 'block', width: '100%' }}
         data-ad-client="ca-pub-8960486737984002"
         data-ad-slot={slotId}
-        data-ad-format={format === 'rectangle' ? undefined : format}
-        data-ad-layout-key={layoutKey}
+        data-ad-format={format}
+        {...(layoutKey ? { 'data-ad-layout-key': layoutKey } : {})}
         data-full-width-responsive="true"
       />
     </div>
   );
+}
+
+/**
+ * Keys each ad slot by pathname so Next.js client-side route navigation mounts a fresh
+ * <ins> unit and requests a new ad impression on every page view cleanly.
+ */
+export default function AdUnit(props: AdUnitProps) {
+  const pathname = usePathname() || '/';
+  return <AdSlotInner key={`${pathname}-${props.slotId}`} {...props} />;
 }
