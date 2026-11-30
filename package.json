@@ -7,6 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",
+    "check:live": "node scripts/check-live-results.mjs",
+    "check:live:sync": "node scripts/check-live-results.mjs --sync",
     "scrape:hub": "npx --yes tsx lottery-scraper/hub_crawler.ts",
     "scrape:state": "npx --yes tsx lottery-scraper/state_crawler.ts",
     "scrape:history": "npx --yes tsx lottery-scraper/history_crawler.ts",
