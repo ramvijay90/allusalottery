@@ -23,7 +23,6 @@ const RETIRED_SLUGS = new Set([
     'daily-derby',
     'kicker',
     'mass-cash-midday',
-    'play-5-night',
     'loter-a-tradicional',
     'triplex',
     'sprinto',
@@ -242,9 +241,30 @@ export async function GET(req: NextRequest) {
 
             rows.push(
                 { id: `g-${g._id}`, url: `/results/${g.stateSlug}/${g.slug}`, pageType: 'Game Hub', ...basePayload },
-                { id: `h-${g._id}`, url: `/results/${g.stateSlug}/${g.slug}/history`, pageType: 'Past History', ...basePayload },
-                { id: `c-${g._id}`, url: `/results/${g.stateSlug}/${g.slug}/chart`, pageType: 'Visual Chart', ...basePayload },
-                { id: `l-${g._id}`, url: `/results/${g.stateSlug}/${g.slug}/lucky-numbers`, pageType: 'Lucky Numbers', ...basePayload }
+                {
+                    id: `h-${g._id}`,
+                    url: `/results/${g.stateSlug}/${g.slug}/history`,
+                    pageType: 'Past History',
+                    ...basePayload,
+                    googleStatus: 'NOINDEX_THIN_EMPTY',
+                    reason: 'Consolidated sub-tab (noindex, follow; canonical ranking on Game Hub)'
+                },
+                {
+                    id: `c-${g._id}`,
+                    url: `/results/${g.stateSlug}/${g.slug}/chart`,
+                    pageType: 'Visual Chart',
+                    ...basePayload,
+                    googleStatus: 'NOINDEX_THIN_EMPTY',
+                    reason: 'Consolidated sub-tab (noindex, follow; canonical ranking on Game Hub)'
+                },
+                {
+                    id: `l-${g._id}`,
+                    url: `/results/${g.stateSlug}/${g.slug}/lucky-numbers`,
+                    pageType: 'Lucky Numbers',
+                    ...basePayload,
+                    googleStatus: 'NOINDEX_THIN_EMPTY',
+                    reason: 'Consolidated onto /lucky-number-generator hubs (noindex, follow)'
+                }
             );
         }
 

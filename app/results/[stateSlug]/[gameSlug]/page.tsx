@@ -108,13 +108,16 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
 
+    const lastDrawMs = data.game.lastDrawDate ? new Date(data.game.lastDrawDate).getTime() : 0;
+    const isActiveDraw = hasNumbers && lastDrawMs >= Date.now() - 60 * 24 * 60 * 60 * 1000;
+
     return {
         title,
         description,
         alternates: {
             canonical: canonicalUrl,
         },
-        robots: hasNumbers
+        robots: isActiveDraw
             ? { index: true, follow: true }
             : { index: false, follow: true },
         keywords: [

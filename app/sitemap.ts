@@ -77,9 +77,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     await connectToDatabase();
 
-    // Add only active games with verified numbers to the sitemap (prevents indexing thin/empty games)
+    const activeCutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+
+    // Add only active non-retired games with recent verified numbers to prevent crawl budget bloat
     const games = await Game.find({
-      numbers: { $exists: true, $not: { $size: 0 } }
+      numbers: { $exists: true, $not: { $size: 0 } },
+      lastDrawDate: { $gte: activeCutoff },
     }).select('stateSlug slug lastDrawDate').lean();
 
     const stateLatestMap = new Map<string, Date>();
@@ -102,35 +105,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
+    // Submit canonical primary Game Hub URLs only (sub-tabs /history, /chart, /lucky-numbers are noindex, follow to consolidate ranking & eliminate Discovered - Not Indexed bloat)
     for (const game of games as any[]) {
       const lastMod = game.lastDrawDate ? new Date(game.lastDrawDate) : defaultLastModified;
-      // 1. Primary Game Results Hub
       entries.push({
         url: `${baseUrl}/results/${game.stateSlug}/${game.slug}`,
         lastModified: lastMod,
         changeFrequency: 'daily',
         priority: 0.85,
-      });
-      // 2. Dedicated Past History Archive
-      entries.push({
-        url: `${baseUrl}/results/${game.stateSlug}/${game.slug}/history`,
-        lastModified: lastMod,
-        changeFrequency: 'daily',
-        priority: 0.75,
-      });
-      // 3. Dedicated 2026 Visual Chart & Analytics
-      entries.push({
-        url: `${baseUrl}/results/${game.stateSlug}/${game.slug}/chart`,
-        lastModified: lastMod,
-        changeFrequency: 'weekly',
-        priority: 0.75,
-      });
-      // 4. Dedicated Lucky Number Generator Tab for this Lottery
-      entries.push({
-        url: `${baseUrl}/results/${game.stateSlug}/${game.slug}/lucky-numbers`,
-        lastModified: lastMod,
-        changeFrequency: 'weekly',
-        priority: 0.75,
       });
     }
   } catch (error) {

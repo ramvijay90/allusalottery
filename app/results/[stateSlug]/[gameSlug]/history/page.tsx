@@ -31,17 +31,14 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/history`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
 
-    const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
-
     return {
         title,
         description,
         alternates: {
             canonical: canonicalUrl,
         },
-        robots: hasNumbers
-            ? { index: true, follow: true }
-            : { index: false, follow: true },
+        // Keep /history usable interactively while consolidating search indexing onto canonical Game Hub URL
+        robots: { index: false, follow: true },
         keywords: buildGameKeywords({
             stateName: data.state.name,
             stateSlug: resolvedState,

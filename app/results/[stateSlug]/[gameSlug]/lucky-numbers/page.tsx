@@ -42,17 +42,14 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
   const description = `Generate ${data.state.name} ${data.game.name} lucky numbers & random quick picks (${bundle.operatorShort}): ${ballsDesc}${specialDesc}. Mix hot numbers, numerology, horoscope & scrambler modes.`;
   const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/lucky-numbers`;
   const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
-  const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
-
   return {
     title,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
-    robots: hasNumbers
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
+    // Consolidate generator indexing onto the 64 dedicated /lucky-number-generator/[slug] hubs
+    robots: { index: false, follow: true },
     keywords: [
       `${data.game.name} lucky number generator`,
       `${data.game.name} lucky numbers`,
