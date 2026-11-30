@@ -175,7 +175,7 @@ export const getGameData = cache(async (stateSlug: string, gameSlug: string) => 
         date: { $gte: cutoffDate }
     })
         .sort({ date: -1 })
-        .limit(50)
+        .limit(100)
         .lean();
 
     if (history.length === 0) {
@@ -183,7 +183,7 @@ export const getGameData = cache(async (stateSlug: string, gameSlug: string) => 
             gameId: game._id
         })
             .sort({ date: -1 })
-            .limit(50)
+            .limit(100)
             .lean();
     }
 

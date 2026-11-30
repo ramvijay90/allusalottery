@@ -5,6 +5,7 @@ import { getStateLotteryDetails } from '@/lib/stateLotteryInfo';
 import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
 import { buildGameKeywords, getCountryKeywordBundle } from '@/lib/seoKeywords';
 import GameChartAnalytics from '@/components/GameChartAnalytics';
+import GameStatsSummary from '@/components/GameStatsSummary';
 import GameSubNav from '@/components/GameSubNav';
 import ChartImagePreview from '@/components/ChartImagePreview';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
@@ -190,12 +191,21 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
                     <GameChartAnalytics 
                         initialHistory={history} 
                         gameName={game.name}
+                        gameSlug={game.slug}
                         stateName={state.name}
                         gameId={game._id} 
                         cutoffDate={data.cutoffDate} 
                         defaultTab="monthly"
                     />
                 </div>
+
+                {/* Statistical Snapshot Summary */}
+                <GameStatsSummary
+                    stateName={state.name}
+                    gameName={game.name}
+                    gameSlug={game.slug}
+                    history={history}
+                />
 
                 {/* After Content Ad */}
                 <AfterContentAd />

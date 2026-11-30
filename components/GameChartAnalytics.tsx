@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { Calendar, ChevronRight, Download, Filter, Flame, Hash, Sparkles, TrendingUp, Zap, Clock, Grid, BarChart3, HelpCircle, Copy, Share2, Check, MessageCircle, Send, X, Mail } from 'lucide-react';
+import { Calendar, ChevronRight, Download, Filter, Flame, Hash, Sparkles, TrendingUp, Zap, Clock, Grid, BarChart3, HelpCircle, Copy, Share2, Check, MessageCircle, Send, X, Mail, Activity, Target } from 'lucide-react';
+import { computeComprehensiveStats, StatWindowKey } from '@/lib/lotteryStatistics';
+import DeepStatsPanel, { BallXRayExplorer, StatWindowBar } from '@/components/DeepStatsPanel';
 
 interface HistoryItem {
   date: string;
@@ -13,10 +15,11 @@ interface HistoryItem {
 interface GameChartAnalyticsProps {
   initialHistory: HistoryItem[];
   gameName: string;
+  gameSlug?: string;
   stateName: string;
   gameId: string;
   cutoffDate: string;
-  defaultTab?: 'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'table';
+  defaultTab?: 'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'insights' | 'table';
 }
 
 // Stored draw timestamps represent exact UTC calendar dates (avoid shifting midnight UTC back a day)
@@ -87,6 +90,7 @@ function cleanNumbersList(numbers?: string[]): string[] {
 export default function GameChartAnalytics({
   initialHistory,
   gameName,
+  gameSlug,
   stateName,
   gameId,
   cutoffDate,
@@ -112,7 +116,10 @@ export default function GameChartAnalytics({
       );
     }
   }, [initialHistory]);
-  const [activeTab, setActiveTab] = useState<'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'table'>(defaultTab);
+  const [activeTab, setActiveTab] = useState<'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'insights' | 'table'>(defaultTab);
+  const [statWindow, setStatWindow] = useState<StatWindowKey>('last_20');
+  const [selectedBallXRay, setSelectedBallXRay] = useState<string>('');
+  const [pendingSortBy, setPendingSortBy] = useState<'drawsAgo' | 'dueRatio'>('drawsAgo');
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [selectedWeekday, setSelectedWeekday] = useState<string>('all');
@@ -242,13 +249,16 @@ export default function GameChartAnalytics({
     setTimeout(() => setLinkCopied(false), 2500);
   };
 
-  // 1. Core Analytics Calculations (Using UTC to Guarantee Identical SSR & Client Output)
+  // 1. Core Statistical Engine (UTC + Dynamic Sample Window)
+  const deepStats = useMemo(
+    () => computeComprehensiveStats(history, statWindow, gameSlug, gameName),
+    [history, statWindow, gameSlug, gameName]
+  );
+
+  // 2. Grouping Calculations for Latest / Monthly / Weekly / Yearly Charts
   const analytics = useMemo(() => {
-    const freqMap: Record<string, number> = {};
-    const bonusFreqMap: Record<string, number> = {};
     let totalDraws = history.length;
 
-    // Grouping structures
     const monthlyGroups: Record<string, HistoryItem[]> = {};
     const yearlyGroups: Record<string, HistoryItem[]> = {};
     const weekdayGroups: Record<string, HistoryItem[]> = {
@@ -261,63 +271,36 @@ export default function GameChartAnalytics({
       const mKey = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
       const wDay = formatWeekdayUTC(draw.date, 'short');
 
-      // Monthly & Yearly
       if (!monthlyGroups[mKey]) monthlyGroups[mKey] = [];
       monthlyGroups[mKey].push(draw);
 
       if (!yearlyGroups[yKey]) yearlyGroups[yKey] = [];
       yearlyGroups[yKey].push(draw);
 
-      // Weekday
       if (weekdayGroups[wDay]) {
         weekdayGroups[wDay].push(draw);
       }
-
-      // Ball Frequencies
-      draw.numbers.forEach((num) => {
-        freqMap[num] = (freqMap[num] || 0) + 1;
-      });
-      if (draw.powerBall) {
-        bonusFreqMap[draw.powerBall] = (bonusFreqMap[draw.powerBall] || 0) + 1;
-      }
     });
 
-    const sortedFreq = Object.entries(freqMap)
-      .map(([number, count]) => ({ number, count, percent: totalDraws > 0 ? Math.round((count / totalDraws) * 100) : 0 }))
-      .sort((a, b) => b.count - a.count);
-
-    const hotNumbers = sortedFreq.slice(0, 6);
-    const coldNumbers = [...sortedFreq].reverse().slice(0, 6);
-
     return {
-      hotNumbers,
-      coldNumbers,
-      sortedFreq,
+      hotNumbers: deepStats.hotNumbers,
+      coldNumbers: deepStats.coldNumbers,
+      sortedFreq: deepStats.sortedFreq,
       monthlyGroups,
       yearlyGroups,
       weekdayGroups,
       totalDraws,
     };
-  }, [history]);
+  }, [history, deepStats]);
 
-  // Compute Pending / Overdue Numbers only when Pending tab is active (single O(N) pass)
   const pendingList = useMemo(() => {
     if (activeTab !== 'pending') return [];
-    const descDraws = [...history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const pendingMap = new Map<string, { drawsAgo: number; lastDate: string }>();
-
-    descDraws.forEach((draw, index) => {
-      draw.numbers.forEach((num) => {
-        if (!pendingMap.has(num)) {
-          pendingMap.set(num, { drawsAgo: index, lastDate: draw.date });
-        }
-      });
-    });
-
-    return Array.from(pendingMap.entries())
-      .map(([number, info]) => ({ number, ...info }))
-      .sort((a, b) => b.drawsAgo - a.drawsAgo);
-  }, [history, activeTab]);
+    const list = [...deepStats.overdueList];
+    if (pendingSortBy === 'dueRatio') {
+      return list.sort((a, b) => b.dueRatio - a.dueRatio || b.drawsAgo - a.drawsAgo);
+    }
+    return list;
+  }, [deepStats.overdueList, activeTab, pendingSortBy]);
 
   // Deep Archive Years list from current year down to 2005
   const availableYears = useMemo(() => {
@@ -576,7 +559,7 @@ export default function GameChartAnalytics({
             {stateName} {gameName} Comprehensive Results Chart
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm mt-1.5 font-medium leading-relaxed">
-            Monthly Charts • Weekly Breakdown • Yearly Archives • Overdue Pending Numbers • Ball Frequencies
+            Monthly Charts • Weekly Breakdown • Hot/Cold Windows (Last 10–100) • Due Ratios • Ticket Backtester &amp; X-Ray
           </p>
         </div>
 
@@ -645,8 +628,9 @@ export default function GameChartAnalytics({
             { id: 'monthly', name: 'Monthly Chart', icon: Calendar, count: `${Object.keys(analytics.monthlyGroups).length} Mo` },
             { id: 'weekly', name: 'Weekly Chart', icon: Clock, count: 'Day-Wise' },
             { id: 'yearly', name: 'Yearly Chart', icon: Grid, count: `${Object.keys(analytics.yearlyGroups).length} Yr` },
-            { id: 'pending', name: 'Pending Numbers', icon: HelpCircle, count: 'Overdue' },
-            { id: 'frequency', name: 'Hot & Cold', icon: Flame, count: 'Stats' },
+            { id: 'pending', name: 'Pending Numbers', icon: HelpCircle, count: 'Due Ratio' },
+            { id: 'frequency', name: 'Hot & Cold', icon: Flame, count: deepStats.windowLabel },
+            { id: 'insights', name: 'Deep Stats', icon: Activity, count: 'Backtester' },
             { id: 'table', name: 'Full Table', icon: Hash, count: 'Data' },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1146,22 +1130,42 @@ export default function GameChartAnalytics({
       )}
 
       {/* ========================================================================= */}
-      {/* 5. PENDING NUMBERS TAB (Klsite Style Overdue Number Tracking) */}
+      {/* 5. PENDING NUMBERS TAB (Smart Overdue & Due-Ratio Drought Tracker)        */}
       {/* ========================================================================= */}
       {activeTab === 'pending' && (
         <div className="p-6 sm:p-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h3 className="text-xl font-black text-[#0f172a] uppercase tracking-tight flex items-center gap-2">
-                <span>🔥</span> {gameName} Pending & Overdue Numbers Analysis
+                <span>🔥</span> {gameName} Pending &amp; Overdue Due-Ratio Analysis
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                Discover which numbers have not been drawn for the longest period (overdue draws tracker).
+                Compares each ball&apos;s current drought against its average skip cycle ({history.length} verified draws). Tap any ball to inspect.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setPendingSortBy('drawsAgo')}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider cursor-pointer ${
+                    pendingSortBy === 'drawsAgo' ? 'bg-[#0f172a] text-[#f59e0b]' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Draws Ago
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingSortBy('dueRatio')}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider cursor-pointer ${
+                    pendingSortBy === 'dueRatio' ? 'bg-[#0f172a] text-[#f59e0b]' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Due Ratio
+                </button>
+              </div>
               <button
-                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} Overdue Numbers:\n` + pendingList.slice(0, 10).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} Overdue Numbers:\n` + pendingList.slice(0, 10).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago • ${p.dueRatio}x due)`).join('\n') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 border border-slate-300 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Copy Overdue Numbers"
               >
@@ -1169,33 +1173,51 @@ export default function GameChartAnalytics({
                 <span className="whitespace-nowrap">Copy Overdue</span>
               </button>
               <button
-                onClick={() => handleShareWhatsApp(`🔥 *${stateName} ${gameName} Top Overdue Numbers:*\n` + pendingList.slice(0, 8).map((p, i) => `${i+1}. Ball *${p.number}* - ${p.drawsAgo} draws ago`).join('\n') + `\n\nCheck live overdue chart:\n${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleShareWhatsApp(`🔥 *${stateName} ${gameName} Top Overdue Numbers:*\n` + pendingList.slice(0, 8).map((p, i) => `${i+1}. Ball *${p.number}* - ${p.drawsAgo} draws ago (${p.dueRatio}x)`).join('\n') + `\n\nCheck live overdue chart:\n${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Share Overdue Numbers on WhatsApp"
               >
                 <MessageCircle size={14} className="text-emerald-600 shrink-0" />
                 <span className="whitespace-nowrap">WhatsApp</span>
               </button>
-              <button
-                onClick={() => handleOpenShareModal(`🔥 *${stateName} ${gameName} Overdue Numbers:*\n` + pendingList.slice(0, 8).map((p, i) => `#${i+1} Ball ${p.number} (${p.drawsAgo} draws ago)`).join('\n'))}
-                className="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
-                title="Share Overdue Numbers via Apps"
-              >
-                <Share2 size={14} className="text-sky-600 shrink-0" />
-                <span className="whitespace-nowrap">Share Via</span>
-              </button>
             </div>
           </div>
 
+          {/* Dedicated Bonus Ball Overdue Strip */}
+          {deepStats.hasBonusBall && deepStats.bonusOverdue.length > 0 && (
+            <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+              <div className="text-xs font-black uppercase tracking-wider text-rose-950 flex items-center gap-2">
+                <Target size={14} className="text-rose-600" />
+                <span>Overdue Bonus / Powerball Selections</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {deepStats.bonusOverdue.slice(0, 8).map((b) => (
+                  <div key={b.number} className="bg-white border border-rose-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
+                    <span className="w-7 h-7 rounded-full bg-red-600 text-white font-black flex items-center justify-center">{b.number}</span>
+                    <div>
+                      <div className="font-black text-[#0f172a]">{b.drawsAgo === 0 ? 'Latest' : `${b.drawsAgo}g ago`}</div>
+                      <div className="text-[10px] font-bold text-rose-700">{b.dueRatio}x due • avg {b.avgGap}g</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {pendingList.map((item, idx) => {
-              const isCriticallyPending = item.drawsAgo >= 15;
-              const isModerate = item.drawsAgo >= 8 && item.drawsAgo < 15;
+              const isCriticallyPending = item.dueRatio >= 1.8 || item.drawsAgo >= 15;
+              const isModerate = !isCriticallyPending && (item.dueRatio >= 1.1 || (item.drawsAgo >= 8 && item.drawsAgo < 15));
 
               return (
-                <div
+                <button
                   key={idx}
-                  className={`p-4 rounded-2xl border text-center transition-all ${
+                  type="button"
+                  onClick={() => {
+                    setSelectedBallXRay(item.number);
+                    setActiveTab('insights');
+                  }}
+                  className={`p-4 rounded-2xl border text-center transition-all hover:scale-[1.02] cursor-pointer ${
                     isCriticallyPending
                       ? 'bg-rose-50/80 border-rose-200 shadow-sm'
                       : isModerate
@@ -1204,7 +1226,7 @@ export default function GameChartAnalytics({
                   }`}
                 >
                   <div
-                    className={`w-12 h-12 rounded-2xl text-lg font-black flex items-center justify-center mx-auto mb-2 shadow-sm ${
+                    className={`min-w-12 w-auto px-2 h-12 rounded-2xl text-lg font-black flex items-center justify-center mx-auto mb-2 shadow-sm ${
                       isCriticallyPending
                         ? 'bg-rose-600 text-white'
                         : isModerate
@@ -1216,19 +1238,27 @@ export default function GameChartAnalytics({
                   </div>
 
                   <div className="text-xs font-black text-slate-900">
-                    {item.drawsAgo === 0 ? 'Drawn Today' : `${item.drawsAgo} Draws Ago`}
+                    {item.drawsAgo === 0 ? 'Drawn Latest' : `${item.drawsAgo} Draws Ago`}
                   </div>
 
-                  <div className="text-[10px] text-slate-400 font-bold mt-0.5">
+                  <div className="text-[10px] font-bold text-slate-500 mt-0.5">
+                    Avg ~{item.avgGap} • <strong className={item.dueRatio >= 1.5 ? 'text-rose-700' : 'text-slate-700'}>{item.dueRatio}x</strong>
+                  </div>
+
+                  {/* Mini 12-Draw Hit Sparkline Strip (Newest Left) */}
+                  <div className="flex items-center justify-center gap-0.5 mt-2" title="Hit pattern across last 12 draws (left = latest)">
+                    {item.recentHits.map((hit, dIdx) => (
+                      <span
+                        key={dIdx}
+                        className={`w-1.5 h-1.5 rounded-full ${hit ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="text-[10px] text-slate-400 font-bold mt-1.5">
                     {formatDateUTC(item.lastDate, { month: 'short', day: 'numeric' })}
                   </div>
-
-                  {isCriticallyPending && (
-                    <span className="inline-block mt-2 px-2 py-0.5 rounded bg-rose-200 text-rose-900 font-black text-[9px] uppercase tracking-wider">
-                      Overdue 🔥
-                    </span>
-                  )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -1236,22 +1266,22 @@ export default function GameChartAnalytics({
       )}
 
       {/* ========================================================================= */}
-      {/* 6. HOT & COLD FREQUENCY TAB */}
+      {/* 6. HOT & COLD FREQUENCY TAB (Window Toggle + Bonus + Momentum + X-Ray)    */}
       {/* ========================================================================= */}
       {activeTab === 'frequency' && (
-        <div className="p-6 sm:p-8 space-y-8">
+        <div className="p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h3 className="text-xl font-black text-[#0f172a] uppercase tracking-tight flex items-center gap-2">
-                <span>🔥</span> {gameName} Hot & Cold Ball Frequencies
+                <span>🔥</span> {gameName} Hot &amp; Cold Numbers ({deepStats.windowLabel})
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                Statistical frequency analysis of most drawn and least drawn lottery balls.
+                Switch draw windows below, compare Bonus Balls, and click any ball to open its Companion &amp; Drought X-Ray.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
-                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} Hot Numbers: ` + analytics.hotNumbers.map(h => `${h.number} (${h.count}x)`).join(', ') + `\n❄️ Cold Numbers: ` + analytics.coldNumbers.map(c => `${c.number} (${c.count}x)`).join(', ') + `\n\nFull Stats: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleCopy(`🔥 ${stateName} ${gameName} (${deepStats.windowLabel}) Hot: ` + analytics.hotNumbers.map(h => `${h.number} (${h.count}x)`).join(', ') + `\n❄️ Cold: ` + analytics.coldNumbers.map(c => `${c.number} (${c.count}x)`).join(', ') + `\n\nFull Stats: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 border border-slate-300 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Copy Hot & Cold Stats"
               >
@@ -1259,7 +1289,7 @@ export default function GameChartAnalytics({
                 <span className="whitespace-nowrap">Copy Stats</span>
               </button>
               <button
-                onClick={() => handleShareWhatsApp(`📊 *${stateName} ${gameName} Hot & Cold Analysis*\n🔥 *Hot Balls:* ` + analytics.hotNumbers.map(h => `${h.number}`).join(', ') + `\n❄️ *Cold Balls:* ` + analytics.coldNumbers.map(c => `${c.number}`).join(', ') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
+                onClick={() => handleShareWhatsApp(`📊 *${stateName} ${gameName} (${deepStats.windowLabel}) Hot & Cold*\n🔥 *Hot:* ` + analytics.hotNumbers.map(h => `${h.number}`).join(', ') + `\n❄️ *Cold:* ` + analytics.coldNumbers.map(c => `${c.number}`).join(', ') + `\n\nFull Chart: ${typeof window !== 'undefined' ? window.location.href : ''}`)}
                 className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Share Hot & Cold Stats on WhatsApp"
               >
@@ -1267,7 +1297,7 @@ export default function GameChartAnalytics({
                 <span className="whitespace-nowrap">WhatsApp</span>
               </button>
               <button
-                onClick={() => handleOpenShareModal(`📊 *${stateName} ${gameName} Hot & Cold Analysis:*\n🔥 *Hot Balls:* ` + analytics.hotNumbers.map(h => `${h.number}`).join(', ') + `\n❄️ *Cold Balls:* ` + analytics.coldNumbers.map(c => `${c.number}`).join(', '))}
+                onClick={() => handleOpenShareModal(`📊 *${stateName} ${gameName} Hot & Cold Analysis (${deepStats.windowLabel}):*\n🔥 *Hot:* ` + analytics.hotNumbers.map(h => `${h.number}`).join(', ') + `\n❄️ *Cold:* ` + analytics.coldNumbers.map(c => `${c.number}`).join(', '))}
                 className="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 px-3.5 h-10 rounded-xl text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap shrink-0 active:scale-95"
                 title="Share Hot & Cold Stats via Apps"
               >
@@ -1276,6 +1306,9 @@ export default function GameChartAnalytics({
               </button>
             </div>
           </div>
+
+          <StatWindowBar statWindow={statWindow} onChange={setStatWindow} stats={deepStats} />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* HOT NUMBERS */}
             <div className="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-200 p-6 rounded-2xl">
@@ -1285,19 +1318,26 @@ export default function GameChartAnalytics({
                 </span>
                 <div>
                   <h3 className="text-lg font-black text-amber-950 uppercase tracking-tight">Hot Numbers (Most Drawn)</h3>
-                  <p className="text-xs text-amber-700/80 font-medium">Balls that have appeared with highest frequency in past draws</p>
+                  <p className="text-xs text-amber-700/80 font-medium">Top main balls in {deepStats.windowLabel}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 {analytics.hotNumbers.map((h, i) => (
-                  <div key={i} className="bg-white border border-amber-200/80 rounded-xl p-3 text-center shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-white text-lg font-black flex items-center justify-center mx-auto mb-1 shadow-md shadow-amber-500/30">
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelectedBallXRay(h.number)}
+                    className="bg-white border border-amber-200/80 hover:border-amber-500 rounded-xl p-3 text-center shadow-sm transition-all cursor-pointer"
+                  >
+                    <div className="min-w-10 w-auto px-2 h-10 rounded-xl bg-amber-500 text-white text-lg font-black flex items-center justify-center mx-auto mb-1 shadow-md shadow-amber-500/30">
                       {h.number}
                     </div>
                     <div className="text-xs font-black text-slate-800">{h.count} Times</div>
-                    <div className="text-[10px] text-slate-400 font-bold">{h.percent}% of draws</div>
-                  </div>
+                    <div className="text-[10px] text-slate-400 font-bold">
+                      {h.percent}%{h.momentumDelta !== null && h.momentumDelta !== 0 ? ` (${h.momentumDelta > 0 ? `+${h.momentumDelta}` : h.momentumDelta}%)` : ''}
+                    </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -1309,45 +1349,110 @@ export default function GameChartAnalytics({
                   <Zap size={18} />
                 </span>
                 <div>
-                  <h3 className="text-lg font-black text-blue-950 uppercase tracking-tight">Cold Numbers (Overdue)</h3>
-                  <p className="text-xs text-blue-700/80 font-medium">Least drawn numbers that may be statistically overdue</p>
+                  <h3 className="text-lg font-black text-blue-950 uppercase tracking-tight">Cold Numbers (Least Drawn)</h3>
+                  <p className="text-xs text-blue-700/80 font-medium">Coolest active balls in {deepStats.windowLabel}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 {analytics.coldNumbers.map((c, i) => (
-                  <div key={i} className="bg-white border border-blue-200/80 rounded-xl p-3 text-center shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-blue-600 text-white text-lg font-black flex items-center justify-center mx-auto mb-1 shadow-md shadow-blue-600/30">
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelectedBallXRay(c.number)}
+                    className="bg-white border border-blue-200/80 hover:border-blue-500 rounded-xl p-3 text-center shadow-sm transition-all cursor-pointer"
+                  >
+                    <div className="min-w-10 w-auto px-2 h-10 rounded-xl bg-blue-600 text-white text-lg font-black flex items-center justify-center mx-auto mb-1 shadow-md shadow-blue-600/30">
                       {c.number}
                     </div>
                     <div className="text-xs font-black text-slate-800">{c.count} Times</div>
                     <div className="text-[10px] text-slate-400 font-bold">{c.percent}% of draws</div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Full Frequency Distribution */}
+          {/* Dedicated Bonus / Powerball Frequency Section */}
+          {deepStats.hasBonusBall && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-red-50/70 border border-red-200 rounded-2xl p-4 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-red-950">
+                  🔥 Hot Bonus / Powerball ({deepStats.windowLabel})
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {deepStats.hotBonusNumbers.map((b) => (
+                    <div key={b.number} className="bg-white border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
+                      <span className="w-7 h-7 rounded-full bg-red-600 text-white font-black flex items-center justify-center">{b.number}</span>
+                      <span className="font-black text-[#0f172a]">{b.count}x ({b.percent}%)</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div className="text-xs font-black uppercase tracking-wider text-slate-800">
+                  ❄️ Cold Bonus / Powerball ({deepStats.windowLabel})
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {deepStats.coldBonusNumbers.map((b) => (
+                    <div key={b.number} className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
+                      <span className="w-7 h-7 rounded-full bg-slate-800 text-white font-black flex items-center justify-center">{b.number}</span>
+                      <span className="font-black text-[#0f172a]">{b.count}x ({b.percent}%)</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Full Clickable Frequency Distribution */}
           <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
             <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-4">
-              Complete Ball Frequency Distribution ({gameName})
+              Complete Ball Frequency ({deepStats.windowLabel} — Click any ball for X-Ray)
             </h3>
             <div className="flex flex-wrap gap-2.5">
               {analytics.sortedFreq.map((item, i) => (
-                <div
+                <button
                   key={i}
-                  className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center gap-2 shadow-sm text-xs font-bold"
+                  type="button"
+                  onClick={() => setSelectedBallXRay(item.number)}
+                  className={`bg-white border px-3 py-2 rounded-xl flex items-center gap-2 shadow-sm text-xs font-bold transition-all cursor-pointer ${
+                    selectedBallXRay === item.number
+                      ? 'border-amber-500 ring-2 ring-amber-300'
+                      : 'border-slate-200 hover:border-slate-400'
+                  }`}
                 >
-                  <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-[11px] font-black flex items-center justify-center">
+                  <span className="min-w-6 w-auto px-1.5 h-6 rounded-lg bg-slate-900 text-white text-[11px] font-black flex items-center justify-center">
                     {item.number}
                   </span>
-                  <span className="text-slate-500 text-[11px]">{item.count}x</span>
-                </div>
+                  <span className="text-slate-600 text-[11px]">{item.count}x</span>
+                </button>
               ))}
             </div>
           </div>
+
+          <BallXRayExplorer
+            history={history}
+            stats={deepStats}
+            selectedBall={selectedBallXRay}
+            onSelectBall={setSelectedBallXRay}
+          />
         </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 7. DEEP STATS & TICKET BACKTESTER TAB                                     */}
+      {/* ========================================================================= */}
+      {activeTab === 'insights' && (
+        <DeepStatsPanel
+          history={history}
+          gameName={gameName}
+          stats={deepStats}
+          statWindow={statWindow}
+          onWindowChange={setStatWindow}
+          selectedBall={selectedBallXRay}
+          onSelectBall={setSelectedBallXRay}
+        />
       )}
 
       {/* ========================================================================= */}

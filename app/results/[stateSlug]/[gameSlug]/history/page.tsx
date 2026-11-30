@@ -194,6 +194,7 @@ export default async function GameHistoryPage({ params }: { params: Promise<{ st
                     <GameChartAnalytics 
                         initialHistory={history} 
                         gameName={game.name}
+                        gameSlug={game.slug}
                         stateName={state.name}
                         gameId={game._id} 
                         cutoffDate={data.cutoffDate} 

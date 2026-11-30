@@ -6,6 +6,7 @@ import ChartImagePreview from '@/components/ChartImagePreview';
 import LotteryChartNavigation from '@/components/LotteryChartNavigation';
 import GameSubNav from '@/components/GameSubNav';
 import RecentDrawsSummary from '@/components/RecentDrawsSummary';
+import GameStatsSummary from '@/components/GameStatsSummary';
 import MultiplexAd from '@/components/ads/MultiplexAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
@@ -104,7 +105,7 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
             : '';
     const payoutInfo = getGamePayoutAndSchedule(resolvedGame, data.game.name, resolvedState, data.state.country);
     const cashOpt = payoutInfo.supportsCashOption ? estimateCashOptionLabel(cleanJp) : null;
-    const description = `${data.state.name} ${data.game.name} winning numbers, prize payouts & odds (${bundle.operatorShort}): ${latestNumsSnippet}${cashOpt ? `${cashOpt}. ` : ''}${currentYear} charts, draw times (${payoutInfo.drawDaysTime}), claim (${stateDetails.claimPeriod}) & tax (${stateDetails.stateTaxRate}).`;
+    const description = `${data.state.name} ${data.game.name} winning numbers, hot/cold stats (last 20 & 100 draws), prize payouts & odds (${bundle.operatorShort}): ${latestNumsSnippet}${cashOpt ? `${cashOpt}. ` : ''}${currentYear} charts, overdue due ratios, draw times (${payoutInfo.drawDaysTime}), claim (${stateDetails.claimPeriod}) & tax (${stateDetails.stateTaxRate}).`;
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
 
@@ -475,6 +476,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     <GameChartAnalytics 
                         initialHistory={history} 
                         gameName={game.name}
+                        gameSlug={game.slug}
                         stateName={state.name}
                         gameId={game._id} 
                         cutoffDate={data.cutoffDate} 
@@ -493,6 +495,16 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     maxItems={5}
                     showArchiveLink={true}
                 />
+
+                {/* SSR Statistical Snapshot (Last 20 & 100 Draws Hot/Cold, Due Ratios, Pattern Benchmarks) */}
+                <div className="mt-8">
+                    <GameStatsSummary
+                        stateName={state.name}
+                        gameName={game.name}
+                        gameSlug={game.slug}
+                        history={history}
+                    />
+                </div>
 
                 {/* SEO Text, Prize Payouts/Odds, State Rules, Cross-Links & Frequently Asked Questions */}
                 <div className="mt-12 space-y-8">
