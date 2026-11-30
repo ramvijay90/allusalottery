@@ -15,8 +15,8 @@ import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
 import { buildGameKeywords, formatDrawSummaryLine, getCountryKeywordBundle } from '@/lib/seoKeywords';
 import { estimateCashOptionLabel, getGamePayoutAndSchedule } from '@/lib/gamePayoutsAndSchedule';
 
-// Cache responses for 5 minutes (ISR) to keep server process count near 0
-export const revalidate = 300;
+// Cache responses for 1 minute (ISR) to keep live draws fresh and server CPU near 0
+export const revalidate = 60;
 
 function getCountrySeoContext(country?: string, stateSlug?: string) {
   const c = (country || 'US').toLowerCase();
@@ -174,7 +174,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
     const siblingSlugSet = new Set((siblingGames || []).map((sg: any) => String(sg.slug || '').toLowerCase()));
     const hasDrawDate = Boolean(game.lastDrawDate);
     const formattedLastDraw = hasDrawDate
-        ? new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        ? new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
         : 'Pending Official Draw';
 
     const currentYear = new Date().getFullYear();

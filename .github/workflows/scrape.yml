@@ -1,29 +1,24 @@
-name: Trigger Lottery Scraper
+name: Trigger Live Results Sync
 on:
   schedule:
-    - cron: '0,30 * * * *' # Runs every 30 minutes
+    - cron: '*/10 * * * *' # Runs every 10 minutes across all 47 US states & global feeds
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 jobs:
-  scrape:
+  live-sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Run Scraper Batch
+      - name: Sync Batch 0 (National, Intl & 24 US States) + Revalidate Cache
         env:
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          SCRAPER_PROXY: ${{ secrets.SCRAPER_PROXY }}
-          SCRAPER_PROXY_USERNAME: ${{ secrets.SCRAPER_PROXY_USERNAME }}
-          SCRAPER_PROXY_PASSWORD: ${{ secrets.SCRAPER_PROXY_PASSWORD }}
-        run: npx tsx lottery-scraper/batch_runner.ts
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
+          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=0"
+
+      - name: Sync Batch 1 (National, Intl & 23 US States) + Revalidate Cache
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
+          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=1"

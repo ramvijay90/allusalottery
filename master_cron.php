@@ -17,7 +17,7 @@ if (!$lockHandle || !flock($lockHandle, LOCK_EX | LOCK_NB)) {
 }
 
 // 2. Strict Execution Limits
-set_time_limit(50);
+set_time_limit(65);
 ini_set('memory_limit', '128M');
 date_default_timezone_set('UTC');
 
@@ -33,7 +33,7 @@ $ch = curl_init();
 curl_setopt_array($ch, [
     CURLOPT_URL => $syncUrl,
     CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 40,
+    CURLOPT_TIMEOUT => 55,
     CURLOPT_CONNECTTIMEOUT => 10,
     CURLOPT_SSL_VERIFYPEER => false,
     CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'

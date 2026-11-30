@@ -53,7 +53,7 @@ async function syncMultiStateDraw(opts: {
             }
         );
 
-        const allGames = await Game.find({ slug: opts.slugRegex }).select('_id');
+        const allGames = await Game.find({ slug: opts.slugRegex }).select('_id stateSlug slug').lean();
         const dayStart = new Date(`${cleanDate}T00:00:00.000Z`);
         const dayEnd = new Date(`${cleanDate}T23:59:59.999Z`);
 
@@ -83,7 +83,17 @@ async function syncMultiStateDraw(opts: {
             await Result.bulkWrite(resultBulk);
         }
 
-        for (const p of opts.revalidatePaths) {
+        const pathsToRevalidate = new Set<string>(opts.revalidatePaths);
+        for (const g of allGames as any[]) {
+            if (g.stateSlug && g.slug) {
+                pathsToRevalidate.add(`/results/${g.stateSlug}`);
+                pathsToRevalidate.add(`/results/${g.stateSlug}/${g.slug}`);
+            }
+        }
+        pathsToRevalidate.add('/');
+        pathsToRevalidate.add('/live-results');
+
+        for (const p of pathsToRevalidate) {
             try {
                 revalidatePath(p);
             } catch (_) {}
@@ -115,7 +125,11 @@ async function syncMultiStateDraw(opts: {
 export async function syncOfficialPowerball(): Promise<SyncResult | null> {
     try {
         const url = 'https://data.ny.gov/resource/d6yy-54nr.json?$limit=3&$order=draw_date%20DESC';
-        const res = await fetch(url, { next: { revalidate: 0 }, headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' } });
+        const res = await fetch(url, {
+            next: { revalidate: 0 },
+            headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' },
+            signal: AbortSignal.timeout(6000)
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} fetching Powerball`);
 
         const data = await res.json();
@@ -160,7 +174,11 @@ export async function syncOfficialPowerball(): Promise<SyncResult | null> {
 export async function syncOfficialMegaMillions(): Promise<SyncResult | null> {
     try {
         const url = 'https://data.ny.gov/resource/5xaw-6ayf.json?$limit=3&$order=draw_date%20DESC';
-        const res = await fetch(url, { next: { revalidate: 0 }, headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' } });
+        const res = await fetch(url, {
+            next: { revalidate: 0 },
+            headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' },
+            signal: AbortSignal.timeout(6000)
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} fetching Mega Millions`);
 
         const data = await res.json();
@@ -192,7 +210,11 @@ export async function syncOfficialMegaMillions(): Promise<SyncResult | null> {
 export async function syncOfficialMillionaireForLife(): Promise<SyncResult | null> {
     try {
         const url = 'https://data.ny.gov/resource/a4w9-a3tp.json?$limit=3&$order=draw_date%20DESC';
-        const res = await fetch(url, { next: { revalidate: 0 }, headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' } });
+        const res = await fetch(url, {
+            next: { revalidate: 0 },
+            headers: { 'User-Agent': 'AllUSALottery-Bot/1.0' },
+            signal: AbortSignal.timeout(6000)
+        });
         if (!res.ok) return null;
 
         const data = await res.json();

@@ -12,7 +12,7 @@ import AfterContentAd from '@/components/ads/AfterContentAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 
 export const dynamic = 'auto';
-export const revalidate = 300;
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ stateSlug: string; gameSlug: string }> }) {
     const { stateSlug, gameSlug } = await params;

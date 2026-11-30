@@ -90,8 +90,8 @@ const STATE_ABBREVIATIONS: { [key: string]: string } = {
   ng: 'NG'
 };
 
-// Cache homepage for 5 minutes (ISR) to keep process usage minimal
-export const revalidate = 300;
+// Cache homepage for 1 minute (ISR) to keep live draws fresh and process usage low
+export const revalidate = 60;
 
 // Fetch states from DB for the homepage
 async function getStates(country?: string) {
@@ -155,7 +155,7 @@ async function getTopJackpots() {
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
       ];
-      return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      return `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
     };
 
     return [

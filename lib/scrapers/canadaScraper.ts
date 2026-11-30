@@ -165,41 +165,59 @@ export async function scrapeCanadaLotteries(): Promise<CanadaScrapeResult> {
 
         await connectToDatabase();
 
+        const targetSlugs = [...new Set(CANADA_GAME_MAPPINGS.flatMap(m => m.targetSlugs))];
+        const allCanadaGames = await Game.find({
+            stateSlug: { $in: ['ac', 'bc', 'on', 'qc', 'wc'] },
+            slug: { $in: targetSlugs }
+        });
+
         let updatedCount = 0;
         const updatedGames: string[] = [];
+        const byGame = new Map<string, { gameDoc: any; item: { name: string; drawDate: Date; numbers: string[]; bonusBall?: string } }[]>();
 
         for (const item of parsedItems) {
             const mapping = CANADA_GAME_MAPPINGS.find(m => m.pattern.test(item.name));
             if (!mapping) continue;
 
-            const stateFilter = mapping.stateSlugs ? { $in: mapping.stateSlugs } : { $in: ['ac', 'bc', 'on', 'qc', 'wc'] };
-            const matchingGames = await Game.find({
-                stateSlug: stateFilter,
-                slug: { $in: mapping.targetSlugs }
-            });
+            const allowedStates = new Set(mapping.stateSlugs || ['ac', 'bc', 'on', 'qc', 'wc']);
+            const matchingGames = allCanadaGames.filter(g => allowedStates.has(g.stateSlug) && mapping.targetSlugs.includes(g.slug));
 
             for (const gameDoc of matchingGames) {
-                const didUpdate = await upsertGameAndResult(gameDoc, {
-                    drawDate: item.drawDate,
-                    numbers: item.numbers,
-                    powerBall: item.bonusBall
-                });
-                if (didUpdate) {
-                    updatedCount++;
-                    updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
-                }
+                const id = String(gameDoc._id);
+                const list = byGame.get(id) || [];
+                list.push({ gameDoc, item });
+                byGame.set(id, list);
             }
         }
 
         const { scrapeCanadaProvincialAddons } = await import('@/lib/scrapers/canadaProvincialScraper');
-        const addonRes = await scrapeCanadaProvincialAddons(html);
+        const [, addonRes] = await Promise.all([
+            Promise.all([...byGame.values()].map(async (entries) => {
+                entries.sort((a, b) => a.item.drawDate.getTime() - b.item.drawDate.getTime());
+                for (const { gameDoc, item } of entries) {
+                    const didUpdate = await upsertGameAndResult(gameDoc, {
+                        drawDate: item.drawDate,
+                        numbers: item.numbers,
+                        powerBall: item.bonusBall
+                    });
+                    if (didUpdate) {
+                        updatedCount++;
+                        updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
+                    }
+                }
+            })),
+            scrapeCanadaProvincialAddons(html)
+        ]);
+
         updatedCount += addonRes.updatedCount;
         updatedGames.push(...addonRes.updatedGames);
 
-        for (const prov of ['ac', 'bc', 'on', 'qc', 'wc']) {
-            try { revalidatePath(`/results/${prov}`); } catch (_) {}
+        if (updatedCount > 0) {
+            for (const prov of ['ac', 'bc', 'on', 'qc', 'wc']) {
+                try { revalidatePath(`/results/${prov}`); } catch (_) {}
+            }
+            try { revalidatePath('/live-results'); } catch (_) {}
         }
-        try { revalidatePath('/live-results'); } catch (_) {}
 
         return { totalScraped: parsedItems.length + addonRes.totalScraped, updatedCount, updatedGames };
     } catch (err: any) {

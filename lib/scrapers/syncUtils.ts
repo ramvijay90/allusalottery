@@ -131,6 +131,7 @@ export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPaylo
 
     // For intraday games (exactTimestamp = true, e.g. Ireland Daily Million 14:00 vs 21:00), don't replace 21:00 with 14:00 on Game card
     const existingTime = gameDoc.lastDrawDate ? new Date(gameDoc.lastDrawDate).getTime() : 0;
+    const isSameTimestamp = existingTime === payload.drawDate.getTime();
     const shouldUpdateGame = !existingDateStr ||
         incomingDateStr > existingDateStr ||
         (!payload.exactTimestamp || payload.drawDate.getTime() >= existingTime);
@@ -141,7 +142,7 @@ export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPaylo
         const pbChanged = payload.powerBall !== undefined && (gameDoc.powerBall || '') !== payload.powerBall;
         const bbChanged = payload.bonusBall !== undefined && (gameDoc.bonusBall || '') !== payload.bonusBall;
         const jpChanged = Boolean(payload.jackpot) && (gameDoc.jackpot || '') !== payload.jackpot;
-        const dateChanged = !gameDoc.lastDrawDate || new Date(gameDoc.lastDrawDate).getTime() !== payload.drawDate.getTime();
+        const dateChanged = !gameDoc.lastDrawDate || !isSameTimestamp;
 
         if (numsChanged || pbChanged || bbChanged || jpChanged || dateChanged || !existingDateStr) {
             gameDoc.numbers = payload.numbers;
@@ -155,6 +156,7 @@ export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPaylo
             if (gameDoc.stateSlug && gameDoc.slug) {
                 try {
                     const { revalidatePath } = await import('next/cache');
+                    revalidatePath(`/results/${gameDoc.stateSlug}`);
                     revalidatePath(`/results/${gameDoc.stateSlug}/${gameDoc.slug}`);
                     revalidatePath(`/results/${gameDoc.stateSlug}/${gameDoc.slug}/history`);
                     revalidatePath(`/results/${gameDoc.stateSlug}/${gameDoc.slug}/chart`);
@@ -162,6 +164,11 @@ export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPaylo
                 } catch (_) {}
             }
         }
+    }
+
+    // Fast-path skip: if this exact draw is already stored on Game, Result was already synced too
+    if (!changed && existingDateStr && incomingDateStr === existingDateStr && (!payload.exactTimestamp || isSameTimestamp)) {
+        return false;
     }
 
     if (payload.exactTimestamp) {

@@ -91,37 +91,55 @@ export async function scrapeAustraliaLotteries(): Promise<AustraliaScrapeResult>
 
         await connectToDatabase();
 
+        const allAuGames = await Game.find({
+            stateSlug: { $in: ALL_AU_STATES },
+            slug: { $in: AU_GAME_MAPPINGS.map(m => m.targetSlug) }
+        });
+
         let updatedCount = 0;
         const updatedGames: string[] = [];
+        const byGame = new Map<string, { gameDoc: any; item: { name: string; drawDate: Date; numbers: string[]; bonusBall?: string }; isPowerball: boolean }[]>();
 
         for (const item of parsedItems) {
             const mapping = AU_GAME_MAPPINGS.find(m => m.pattern.test(item.name));
             if (!mapping) continue;
 
-            const matchingGames = await Game.find({
-                stateSlug: { $in: mapping.stateSlugs },
-                slug: mapping.targetSlug
-            });
+            const stateSet = new Set(mapping.stateSlugs);
+            const matchingGames = allAuGames.filter(g => stateSet.has(g.stateSlug) && g.slug === mapping.targetSlug);
+            const isPowerball = mapping.targetSlug === 'powerball-australia';
 
             for (const gameDoc of matchingGames) {
-                const isPowerball = mapping.targetSlug === 'powerball-australia';
-                const didUpdate = await upsertGameAndResult(gameDoc, {
-                    drawDate: item.drawDate,
-                    numbers: item.numbers,
-                    bonusBall: item.bonusBall || '',
-                    powerBall: isPowerball ? (item.bonusBall || '') : ''
-                });
-                if (didUpdate) {
-                    updatedCount++;
-                    updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
-                }
+                const id = String(gameDoc._id);
+                const list = byGame.get(id) || [];
+                list.push({ gameDoc, item, isPowerball });
+                byGame.set(id, list);
             }
         }
 
-        for (const st of ALL_AU_STATES) {
-            try { revalidatePath(`/results/${st}`); } catch (_) {}
+        await Promise.all(
+            [...byGame.values()].map(async (entries) => {
+                entries.sort((a, b) => a.item.drawDate.getTime() - b.item.drawDate.getTime());
+                for (const { gameDoc, item, isPowerball } of entries) {
+                    const didUpdate = await upsertGameAndResult(gameDoc, {
+                        drawDate: item.drawDate,
+                        numbers: item.numbers,
+                        bonusBall: item.bonusBall || '',
+                        powerBall: isPowerball ? (item.bonusBall || '') : ''
+                    });
+                    if (didUpdate) {
+                        updatedCount++;
+                        updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
+                    }
+                }
+            })
+        );
+
+        if (updatedCount > 0) {
+            for (const st of ALL_AU_STATES) {
+                try { revalidatePath(`/results/${st}`); } catch (_) {}
+            }
+            try { revalidatePath('/live-results'); } catch (_) {}
         }
-        try { revalidatePath('/live-results'); } catch (_) {}
 
         return { totalScraped: parsedItems.length, updatedCount, updatedGames };
     } catch (err: any) {

@@ -268,7 +268,7 @@ export default async function LiveResultsPage() {
                                         <div className="inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
                                             <Calendar size={12} className="text-red-500" />
                                             <span className="text-xs font-black text-slate-500 uppercase tracking-widest">
-                                                {new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' })}
+                                                {new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })}
                                             </span>
                                         </div>
                                         {cleanJackpot(game.jackpot) && (

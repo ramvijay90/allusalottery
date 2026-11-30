@@ -358,6 +358,7 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
         }
 
         let updatedCount = 0;
+        const tasksByGame = new Map<string, { gameDoc: any; pg: ScrapedGameItem }[]>();
 
         for (const pg of parsedGames) {
             const cleanPgSlug = pg.slug.toLowerCase();
@@ -379,21 +380,35 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
             }
 
             if (gameDoc) {
-                const didUpdate = await upsertGameAndResult(gameDoc, {
-                    drawDate: pg.drawDate,
-                    numbers: pg.numbers,
-                    powerBall: pg.specialBall,
-                    jackpot: pg.jackpot
-                });
-                if (didUpdate) {
-                    updatedCount++;
-                }
+                const id = String(gameDoc._id);
+                const list = tasksByGame.get(id) || [];
+                list.push({ gameDoc, pg });
+                tasksByGame.set(id, list);
             }
         }
 
-        try {
-            revalidatePath(`/results/${cleanSlug}`);
-        } catch (_) {}
+        await Promise.all(
+            [...tasksByGame.values()].map(async (entries) => {
+                entries.sort((a, b) => a.pg.drawDate.getTime() - b.pg.drawDate.getTime());
+                for (const { gameDoc, pg } of entries) {
+                    const didUpdate = await upsertGameAndResult(gameDoc, {
+                        drawDate: pg.drawDate,
+                        numbers: pg.numbers,
+                        powerBall: pg.specialBall,
+                        jackpot: pg.jackpot
+                    });
+                    if (didUpdate) {
+                        updatedCount++;
+                    }
+                }
+            })
+        );
+
+        if (updatedCount > 0) {
+            try {
+                revalidatePath(`/results/${cleanSlug}`);
+            } catch (_) {}
+        }
 
         return {
             stateSlug: cleanSlug,

@@ -142,8 +142,8 @@ function resolveStateSlug(input: string): string {
   return clean;
 }
 
-// Cache state pages for 5 minutes (ISR) to keep process usage near 0
-export const revalidate = 300;
+// Cache state pages for 1 minute (ISR) to keep live draws fresh
+export const revalidate = 60;
 
 const getStateData = cache(async (slug: string) => {
     try {
@@ -388,7 +388,7 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                                             </h2>
                                             <div className="flex items-center gap-2 text-sm font-bold text-slate-400 mt-1 uppercase tracking-wider">
                                                 <Calendar size={14} className="text-[#f59e0b]" />
-                                                <span>{new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                                <span>{new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</span>
                                             </div>
                                         </div>
                                     </div>

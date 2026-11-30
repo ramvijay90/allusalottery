@@ -19,12 +19,12 @@ interface GameChartAnalyticsProps {
   defaultTab?: 'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'table';
 }
 
-// Timezone: America/New_York (Eastern Time) matches the official draw time for US & Canadian national lotteries
+// Stored draw timestamps represent exact UTC calendar dates (avoid shifting midnight UTC back a day)
 function formatDateUTC(dateStr: string, options?: Intl.DateTimeFormatOptions): string {
   try {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-US', {
-      timeZone: 'America/New_York',
+      timeZone: 'UTC',
       ...options,
     });
   } catch (e) {
@@ -36,7 +36,7 @@ function formatWeekdayUTC(dateStr: string, format: 'short' | 'long' = 'short'): 
   try {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-US', {
-      timeZone: 'America/New_York',
+      timeZone: 'UTC',
       weekday: format,
     });
   } catch (e) {

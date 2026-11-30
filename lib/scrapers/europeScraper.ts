@@ -189,34 +189,52 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
 
     await connectToDatabase();
 
+    const targetSlugs = [...new Set(parsedItems.map(i => i.targetSlug))];
+    const allEuGames = await Game.find({
+        stateSlug: { $in: ALL_EU_STATES },
+        slug: { $in: targetSlugs }
+    });
+
     let updatedCount = 0;
     const updatedGames: string[] = [];
+    const byGame = new Map<string, { gameDoc: any; item: ParsedGameItem }[]>();
 
     for (const item of parsedItems) {
-        const matchingGames = await Game.find({
-            stateSlug: { $in: item.stateSlugs },
-            slug: item.targetSlug
-        });
-
+        const stateSet = new Set(item.stateSlugs);
+        const matchingGames = allEuGames.filter(g => stateSet.has(g.stateSlug) && g.slug === item.targetSlug);
         for (const gameDoc of matchingGames) {
-            const didUpdate = await upsertGameAndResult(gameDoc, {
-                drawDate: item.drawDate,
-                numbers: item.numbers,
-                bonusBall: item.bonusBall || '',
-                powerBall: '',
-                exactTimestamp: item.exactTimestamp
-            });
-            if (didUpdate) {
-                updatedCount++;
-                updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
-            }
+            const id = String(gameDoc._id);
+            const list = byGame.get(id) || [];
+            list.push({ gameDoc, item });
+            byGame.set(id, list);
         }
     }
 
-    for (const st of ALL_EU_STATES) {
-        try { revalidatePath(`/results/${st}`); } catch (_) {}
+    await Promise.all(
+        [...byGame.values()].map(async (entries) => {
+            entries.sort((a, b) => a.item.drawDate.getTime() - b.item.drawDate.getTime());
+            for (const { gameDoc, item } of entries) {
+                const didUpdate = await upsertGameAndResult(gameDoc, {
+                    drawDate: item.drawDate,
+                    numbers: item.numbers,
+                    bonusBall: item.bonusBall || '',
+                    powerBall: '',
+                    exactTimestamp: item.exactTimestamp
+                });
+                if (didUpdate) {
+                    updatedCount++;
+                    updatedGames.push(`${gameDoc.name} (${gameDoc.stateSlug.toUpperCase()})`);
+                }
+            }
+        })
+    );
+
+    if (updatedCount > 0) {
+        for (const st of ALL_EU_STATES) {
+            try { revalidatePath(`/results/${st}`); } catch (_) {}
+        }
+        try { revalidatePath('/live-results'); } catch (_) {}
     }
-    try { revalidatePath('/live-results'); } catch (_) {}
 
     return {
         totalScraped: parsedItems.length,

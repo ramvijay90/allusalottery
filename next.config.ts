@@ -38,12 +38,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Edge CDN Cache Shield for HTML pages (stops Hostinger 429 & CPU spikes)
+        // Edge CDN Cache Shield for HTML pages (1m fresh + fast SWR for live results)
         source: '/((?!api|_next).*)',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+            value: 'public, max-age=30, s-maxage=60, stale-while-revalidate=120',
           },
         ],
       },

@@ -13,19 +13,17 @@ import { scrapeStateFromLotteryUsa, StateScrapeResult } from '@/lib/scrapers/lot
 import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 45; // Stay safely under Hostinger 50s PHP limit
+export const maxDuration = 60;
 
-// All 47 US states & territories in DB rotated cleanly across 4 quarter-hour slots (100% hourly coverage)
+// All 47 US states & territories rotated cleanly across 2 fast 5-minute slots (100% coverage every 10 min)
 const STATE_BATCHES: string[][] = [
-    ['az', 'ca', 'fl', 'tx', 'ny', 'ar', 'co', 'ct', 'dc', 'de', 'ga', 'wy'], // Batch 0 (:00)
-    ['il', 'nc', 'pa', 'oh', 'ia', 'id', 'in', 'ks', 'ky', 'la', 'ma', 'md'], // Batch 1 (:15)
-    ['mi', 'nj', 'va', 'wa', 'tn', 'me', 'mn', 'mo', 'ms', 'mt', 'nd', 'ne'], // Batch 2 (:30)
-    ['nh', 'nm', 'ok', 'or', 'pr', 'ri', 'sc', 'sd', 'vt', 'wi', 'wv'],       // Batch 3 (:45)
+    ['az', 'ca', 'fl', 'tx', 'ny', 'ar', 'co', 'ct', 'dc', 'de', 'ga', 'wy', 'il', 'nc', 'pa', 'oh', 'ia', 'id', 'in', 'ks', 'ky', 'la', 'ma', 'md'], // Batch 0
+    ['mi', 'nj', 'va', 'wa', 'tn', 'me', 'mn', 'mo', 'ms', 'mt', 'nd', 'ne', 'nh', 'nm', 'ok', 'or', 'pr', 'ri', 'sc', 'sd', 'vt', 'wi', 'wv'],       // Batch 1
 ];
 
 const ALL_US_STATES = STATE_BATCHES.flat();
 
-async function scrapeStatesConcurrently(stateSlugs: string[], concurrency = 4): Promise<StateScrapeResult[]> {
+async function scrapeStatesConcurrently(stateSlugs: string[], concurrency = 12): Promise<StateScrapeResult[]> {
     const results: StateScrapeResult[] = [];
     for (let i = 0; i < stateSlugs.length; i += concurrency) {
         const chunk = stateSlugs.slice(i, i + concurrency);
@@ -46,13 +44,40 @@ export async function GET(request: NextRequest) {
 
     const startTime = Date.now();
     const specificState = searchParams.get('state'); // ?state=az or ?state=all
+    const batchParam = searchParams.get('batch');    // ?batch=0 or ?batch=1
     const skipStates = searchParams.get('skip_states') === 'true';
 
     try {
         await connectToDatabase();
 
-        // 1. Sync Official US National, Canada, Australia, UK & Europe, New Zealand, South Africa, and Nigeria Lotteries concurrently
-        const [pbSync, mmSync, mflSync, canadaSync, auSync, europeSync, nzSync, zaSync, ngSync] = await Promise.all([
+        let targetStates: string[] = [];
+        if (!skipStates) {
+            if (specificState) {
+                targetStates = specificState === 'all'
+                    ? ALL_US_STATES
+                    : [specificState.toLowerCase().trim()];
+            } else if (batchParam !== null && (batchParam === '0' || batchParam === '1')) {
+                targetStates = STATE_BATCHES[parseInt(batchParam, 10)];
+            } else {
+                const currentMinute = new Date().getMinutes();
+                const batchIndex = Math.floor(currentMinute / 5) % STATE_BATCHES.length;
+                targetStates = STATE_BATCHES[batchIndex] || STATE_BATCHES[0];
+            }
+        }
+
+        // Sync National, International, and Target US States simultaneously
+        const [
+            pbSync,
+            mmSync,
+            mflSync,
+            canadaSync,
+            auSync,
+            europeSync,
+            nzSync,
+            zaSync,
+            ngSync,
+            stateResults
+        ] = await Promise.all([
             syncOfficialPowerball(),
             syncOfficialMegaMillions(),
             syncOfficialMillionaireForLife(),
@@ -61,31 +86,11 @@ export async function GET(request: NextRequest) {
             scrapeEuropeLotteries(),
             scrapeNewZealandLotteries(),
             scrapeSouthAfricaLotteries(),
-            scrapeNigeriaLotteries()
+            scrapeNigeriaLotteries(),
+            targetStates.length > 0 ? scrapeStatesConcurrently(targetStates, 12) : Promise.resolve([])
         ]);
 
         const nationalUpdates = [pbSync, mmSync, mflSync].filter(Boolean);
-
-        // 2. Sync US Local State Games from LotteryCorner + NY Open Data
-        let stateResults: StateScrapeResult[] = [];
-
-        if (!skipStates) {
-            let targetStates: string[] = [];
-
-            if (specificState) {
-                if (specificState === 'all') {
-                    targetStates = ALL_US_STATES;
-                } else {
-                    targetStates = [specificState.toLowerCase().trim()];
-                }
-            } else {
-                const currentMinute = new Date().getMinutes();
-                const batchIndex = Math.floor(currentMinute / 15) % STATE_BATCHES.length;
-                targetStates = STATE_BATCHES[batchIndex] || STATE_BATCHES[0];
-            }
-
-            stateResults = await scrapeStatesConcurrently(targetStates, 6);
-        }
 
         const totalStatesUpdated = stateResults.reduce((acc, r) => acc + (r.updatedCount || 0), 0);
 
