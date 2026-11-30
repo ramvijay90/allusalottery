@@ -13,6 +13,7 @@ import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import ChartImagePreview from '@/components/ChartImagePreview';
 import LotteryChartNavigation from '@/components/LotteryChartNavigation';
 import { getCountryKeywordBundle, formatDrawSummaryLine } from '@/lib/seoKeywords';
+import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
 
 const STATE_ABBREVIATIONS: { [key: string]: string } = {
   arizona: 'AZ',
@@ -244,6 +245,7 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
     }
 
     const { state, games } = data;
+    triggerBackgroundStateSync(state.slug, state.country);
     const currentYear = new Date().getFullYear();
 
     // BreadcrumbList JSON-LD Schema

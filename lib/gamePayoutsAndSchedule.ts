@@ -52,6 +52,27 @@ export function getGamePayoutAndSchedule(
   const cLower = (country || 'US').toLowerCase();
   const sSlug = (stateSlug || '').toLowerCase();
 
+  if (gSlug === 'powerball-xs-os') {
+    return {
+      gameLabel: 'Powerball Xs & Os',
+      drawDaysTime: 'Every Sunday Evening (approx. 10:59 PM ET)',
+      cutoffNote: 'Select 8 NFL teams out of 32 ($5 per play). Results are random lottery drawings independent of live NFL game outcomes.',
+      multiplierNote: 'Starts at $1,000,000 rolling jackpot with fixed secondary cash tiers for matching 3 to 7 NFL teams.',
+      supportsCashOption: true,
+      overallOdds: '1 in 7.82',
+      tiers: [
+        { match: 'Match 8 of 8 Teams', prize: 'Rolling Jackpot ($1M+)', odds: '1 in 10,518,300' },
+        { match: 'Match 7 of 8 Teams', prize: '$20,000', odds: '1 in 54,783' },
+        { match: 'Match 6 of 8 Teams', prize: '$500', odds: '1 in 1,197' },
+        { match: 'Match 5 of 8 Teams', prize: '$50', odds: '1 in 78' },
+        { match: 'Match 4 of 8 Teams', prize: '$15', odds: '1 in 12.6' },
+        { match: 'Match 3 of 8 Teams', prize: '$5', odds: '1 in 4.3 (via multiplier/tier rules)' },
+      ],
+      relatedVariants: [{ label: 'Main Powerball Draw', slug: 'powerball', badge: 'Mon/Wed/Sat' }],
+      seoKeywordBoosters: ['powerball xs and os winning teams', 'powerball xs and os jackpot', 'powerball xs & os results'],
+    };
+  }
+
   if (gSlug === 'powerball-double-play') {
     return {
       gameLabel: 'Powerball Double Play',
@@ -282,6 +303,42 @@ export function getGamePayoutAndSchedule(
       ],
       relatedVariants: [{ label: `${gameName.replace(/4/g, '3')} (3-Digit)`, slug: gSlug.replace(/4/g, '3'), badge: 'Daily 3' }],
       seoKeywordBoosters: [`${gameName} straight box payout`, `${gameName} prize odds`],
+    };
+  }
+
+  if (sSlug === 'az' && gSlug === 'the-pick') {
+    return {
+      gameLabel: 'Arizona The Pick',
+      drawDaysTime: 'Mon, Wed & Sat at 6:59 PM MST',
+      cutoffNote: 'Arizona Lottery ticket sales close prior to the evening drawing (usually 6:59 PM MST).',
+      multiplierNote: 'Include Optional EXTRA! ($1 or $2) for instant-win prizes up to $500.',
+      supportsCashOption: false,
+      overallOdds: '1 in 47',
+      tiers: [
+        { match: '6 of 6 Numbers', prize: 'Rolling Jackpot ($1M+)', odds: '1 in 7,059,052' },
+        { match: '5 of 6 Numbers', prize: '$2,500', odds: '1 in 30,961' },
+        { match: '4 of 6 Numbers', prize: '$50', odds: '1 in 670' },
+        { match: '3 of 6 Numbers', prize: '$2', odds: '1 in 45' },
+      ],
+      relatedVariants: [{ label: 'Triple Twist', slug: 'triple-twist', badge: 'Daily AZ Draw' }],
+      seoKeywordBoosters: ['arizona the pick winning numbers', 'az the pick jackpot', 'arizona lottery the pick'],
+    };
+  }
+
+  if (gSlug === 'fantasy-5' || gSlug === 'triple-twist') {
+    return {
+      gameLabel: gameName,
+      drawDaysTime: 'Nightly Daily Drawing (Mon–Sun)',
+      cutoffNote: 'Drawn daily 7 nights a week; check state cutoff times before purchasing.',
+      multiplierNote: 'Daily cash jackpot matrix with rolling top prize until won.',
+      supportsCashOption: false,
+      tiers: [
+        { match: 'Match All Numbers', prize: 'Rolling Top Prize', odds: 'See Official State Lottery' },
+        { match: 'Match Second Tier', prize: 'Fixed Cash Prize', odds: 'See Official State Lottery' },
+        { match: 'Match 2–3 Numbers', prize: 'Cash / Free Replay', odds: 'Published After Each Draw' },
+      ],
+      relatedVariants: [],
+      seoKeywordBoosters: [`${gameName} winning numbers`, `${gameName} daily draw chart`],
     };
   }
 

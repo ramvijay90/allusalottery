@@ -14,6 +14,7 @@ import { getStateLotteryDetails } from '@/lib/stateLotteryInfo';
 import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
 import { buildGameKeywords, formatDrawSummaryLine, getCountryKeywordBundle } from '@/lib/seoKeywords';
 import { estimateCashOptionLabel, getGamePayoutAndSchedule } from '@/lib/gamePayoutsAndSchedule';
+import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
 
 // Cache responses for 1 minute (ISR) to keep live draws fresh and server CPU near 0
 export const revalidate = 60;
@@ -167,6 +168,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
     }
 
     const { state, game, history, siblingGames } = data;
+    triggerBackgroundStateSync(state.slug, state.country);
     const stateDetails = getStateLotteryDetails(state.slug);
     const countrySeo = getCountrySeoContext(state.country, state.slug);
     const payoutInfo = getGamePayoutAndSchedule(game.slug, game.name, state.slug, state.country);
@@ -176,6 +178,19 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
     const formattedLastDraw = hasDrawDate
         ? new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
         : 'Pending Official Draw';
+
+    const nowUtc = new Date();
+    const todayUtcStartMs = Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth(), nowUtc.getUTCDate());
+    const parsedNextDraw = game.nextDrawDate ? new Date(game.nextDrawDate) : null;
+    const hasValidUpcomingNextDraw = Boolean(
+        parsedNextDraw && !isNaN(parsedNextDraw.getTime()) && parsedNextDraw.getTime() >= todayUtcStartMs
+    );
+    const nextDrawShortLabel = hasValidUpcomingNextDraw
+        ? parsedNextDraw!.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })
+        : payoutInfo.drawDaysTime;
+    const nextDrawLongLabel = hasValidUpcomingNextDraw
+        ? parsedNextDraw!.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        : payoutInfo.drawDaysTime;
 
     const currentYear = new Date().getFullYear();
     const isMultiState = ['powerball', 'megamillions', 'lotto-america', 'cash-4-life', 'lucky-for-life', 'lottomax', 'euro-millions', 'euromillions', 'euro-jackpot', 'eurojackpot', 'nz-powerball', 'nz-lotto', 'sa-powerball', 'sa-lotto', 'ng-mega-jackpot'].includes(game.slug.toLowerCase());
@@ -253,7 +268,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                 'name': `When is the next ${game.name} drawing?`,
                 'acceptedAnswer': {
                     '@type': 'Answer',
-                    'text': `The next scheduled drawing date is ${game.nextDrawDate ? new Date(game.nextDrawDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'to be announced'}. Ticket sales close at ${stateDetails.ticketSalesCutoff}. Estimated jackpot is ${game.jackpot || 'announced prior to drawing'}.`
+                    'text': `The next scheduled drawing is ${nextDrawLongLabel}. Ticket sales close at ${stateDetails.ticketSalesCutoff}. Estimated jackpot is ${game.jackpot || 'announced prior to drawing'}.`
                 }
             },
             {
@@ -355,7 +370,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     <div className="flex flex-wrap items-center gap-6">
                         <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 px-4 py-2 rounded-xl">
                             <Calendar size={16} className="text-[#f59e0b]" />
-                            <span suppressHydrationWarning className="text-sm font-bold text-slate-600 uppercase tracking-wide">Next Draw: {game.nextDrawDate ? new Date(game.nextDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC' }) : 'TBA'}</span>
+                            <span suppressHydrationWarning className="text-sm font-bold text-slate-600 uppercase tracking-wide">Next Draw: {nextDrawShortLabel}</span>
                         </div>
                         <div className="flex items-center gap-2 bg-amber-50 border border-amber-100 px-4 py-2 rounded-xl text-amber-900">
                             <TrendingUp size={16} />

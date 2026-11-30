@@ -40,6 +40,9 @@ export function normalizeGameKey(input: string): string {
 }
 
 const SLUG_EXPLICIT_ALIASES: Record<string, Record<string, string[]>> = {
+    az: {
+        pick3evening: ['pick-3-evening', 'pick-3'],
+    },
     pr: {
         loto: ['loto-cash'],
         pega2diacutea: ['pega-2-d-a'],
@@ -60,6 +63,9 @@ const SLUG_EXPLICIT_ALIASES: Record<string, Record<string, string[]>> = {
     co: {
         lotto: ['colorado-lotto-'],
         pick3: ['pick-3-evening'],
+    },
+    wa: {
+        dailygame: ['pick-3'],
     },
     ks: {
         supercash: ['super-kansas-cash'],
@@ -101,6 +107,9 @@ const SLUG_EXPLICIT_ALIASES: Record<string, Record<string, string[]>> = {
         pick4plusday: ['pick-4-day'],
         pick4plusevening: ['pick-4-evening'],
     },
+    de: {
+        play5: ['play-5-night'],
+    },
     me: {
         tristatepick3day: ['pick-3-day'],
         tristatepick3evening: ['pick-3-evening'],
@@ -131,7 +140,7 @@ const SLUG_EXPLICIT_ALIASES: Record<string, Record<string, string[]>> = {
  * Supplement New York local draw games directly from NY State Open Data Portal ($0/mo)
  * to guarantee accurate Midday vs Evening separation.
  */
-async function fetchNyOfficialLocalDraws(): Promise<ScrapedGameItem[]> {
+async function fetchNyOfficialLocalDraws(skipRevalidate?: boolean): Promise<ScrapedGameItem[]> {
     const items: ScrapedGameItem[] = [];
     const headers = { 'User-Agent': 'AllUSALottery-Bot/1.0' };
 
@@ -139,7 +148,11 @@ async function fetchNyOfficialLocalDraws(): Promise<ScrapedGameItem[]> {
         const c = new AbortController();
         const t = setTimeout(() => c.abort(), 5000);
         try {
-            const r = await fetch(url, { headers, signal: c.signal, next: { revalidate: 0 } });
+            const r = await fetch(url, {
+                headers,
+                signal: c.signal,
+                ...(skipRevalidate ? {} : { next: { revalidate: 0 } })
+            });
             if (!r.ok) return null;
             return await r.json();
         } catch {
@@ -215,7 +228,10 @@ async function fetchNyOfficialLocalDraws(): Promise<ScrapedGameItem[]> {
 /**
  * Scrape all games for a single US state from LotteryCorner (100% Free SSR HTML, no Cloudflare block).
  */
-export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<StateScrapeResult> {
+export async function scrapeStateFromLotteryUsa(
+    stateSlug: string,
+    opts?: { skipRevalidate?: boolean }
+): Promise<StateScrapeResult> {
     const cleanSlug = stateSlug.toLowerCase().trim();
     const url = `https://www.lotterycorner.com/${cleanSlug}`;
 
@@ -230,7 +246,7 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
                 'Accept-Language': 'en-US,en;q=0.5'
             },
             signal: controller.signal,
-            next: { revalidate: 0 }
+            ...(opts?.skipRevalidate ? {} : { next: { revalidate: 0 } })
         });
         clearTimeout(timeoutId);
 
@@ -330,7 +346,7 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
 
         // For New York, apply official NY Open Data results cleanly on top
         if (cleanSlug === 'ny') {
-            const nyOfficial = await fetchNyOfficialLocalDraws();
+            const nyOfficial = await fetchNyOfficialLocalDraws(opts?.skipRevalidate);
             for (const off of nyOfficial) {
                 const idx = parsedGames.findIndex(g => g.slug === off.slug);
                 if (idx >= 0) {
@@ -362,25 +378,27 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
 
         for (const pg of parsedGames) {
             const cleanPgSlug = pg.slug.toLowerCase();
-            let gameDoc = byExactSlug.get(cleanPgSlug) ||
+            const matchedDocs = new Map<string, any>();
+
+            const primaryDoc = byExactSlug.get(cleanPgSlug) ||
                 byNormKey.get(normalizeGameKey(pg.slug)) ||
                 byNormKey.get(normalizeGameKey(pg.name));
+            if (primaryDoc) {
+                matchedDocs.set(String(primaryDoc._id), primaryDoc);
+            }
 
-            if (!gameDoc) {
-                const stateAliases = SLUG_EXPLICIT_ALIASES[cleanSlug];
-                const aliasSlugs = stateAliases?.[normalizeGameKey(pg.slug)] || stateAliases?.[cleanPgSlug];
-                if (aliasSlugs) {
-                    for (const alt of aliasSlugs) {
-                        if (byExactSlug.has(alt)) {
-                            gameDoc = byExactSlug.get(alt);
-                            break;
-                        }
+            const stateAliases = SLUG_EXPLICIT_ALIASES[cleanSlug];
+            const aliasSlugs = stateAliases?.[normalizeGameKey(pg.slug)] || stateAliases?.[cleanPgSlug];
+            if (aliasSlugs) {
+                for (const alt of aliasSlugs) {
+                    const altDoc = byExactSlug.get(alt);
+                    if (altDoc) {
+                        matchedDocs.set(String(altDoc._id), altDoc);
                     }
                 }
             }
 
-            if (gameDoc) {
-                const id = String(gameDoc._id);
+            for (const [id, gameDoc] of matchedDocs.entries()) {
                 const list = tasksByGame.get(id) || [];
                 list.push({ gameDoc, pg });
                 tasksByGame.set(id, list);
@@ -391,12 +409,16 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
             [...tasksByGame.values()].map(async (entries) => {
                 entries.sort((a, b) => a.pg.drawDate.getTime() - b.pg.drawDate.getTime());
                 for (const { gameDoc, pg } of entries) {
-                    const didUpdate = await upsertGameAndResult(gameDoc, {
-                        drawDate: pg.drawDate,
-                        numbers: pg.numbers,
-                        powerBall: pg.specialBall,
-                        jackpot: pg.jackpot
-                    });
+                    const didUpdate = await upsertGameAndResult(
+                        gameDoc,
+                        {
+                            drawDate: pg.drawDate,
+                            numbers: pg.numbers,
+                            powerBall: pg.specialBall,
+                            jackpot: pg.jackpot
+                        },
+                        { skipRevalidate: opts?.skipRevalidate }
+                    );
                     if (didUpdate) {
                         updatedCount++;
                     }
@@ -404,7 +426,7 @@ export async function scrapeStateFromLotteryUsa(stateSlug: string): Promise<Stat
             })
         );
 
-        if (updatedCount > 0) {
+        if (updatedCount > 0 && !opts?.skipRevalidate) {
             try {
                 revalidatePath(`/results/${cleanSlug}`);
             } catch (_) {}

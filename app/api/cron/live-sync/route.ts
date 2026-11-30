@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/db';
 import Game from '@/models/Game';
 import Result from '@/models/Result';
-import { syncOfficialPowerball, syncOfficialMegaMillions, syncOfficialMillionaireForLife } from '@/lib/scrapers/officialNationalScraper';
+import {
+    syncOfficialPowerball,
+    syncOfficialMegaMillions,
+    syncOfficialMillionaireForLife,
+    syncOfficialPowerballXsOs
+} from '@/lib/scrapers/officialNationalScraper';
 import { scrapeCanadaLotteries } from '@/lib/scrapers/canadaScraper';
 import { scrapeAustraliaLotteries } from '@/lib/scrapers/australiaScraper';
 import { scrapeEuropeLotteries } from '@/lib/scrapers/europeScraper';
@@ -10,18 +15,13 @@ import { scrapeNewZealandLotteries } from '@/lib/scrapers/newZealandScraper';
 import { scrapeSouthAfricaLotteries } from '@/lib/scrapers/southAfricaScraper';
 import { scrapeNigeriaLotteries } from '@/lib/scrapers/nigeriaScraper';
 import { scrapeStateFromLotteryUsa, StateScrapeResult } from '@/lib/scrapers/lotteryUsaScraper';
+import { US_STATE_BATCHES } from '@/lib/autoSyncTrigger';
 import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-// All 47 US states & territories rotated cleanly across 2 fast 5-minute slots (100% coverage every 10 min)
-const STATE_BATCHES: string[][] = [
-    ['az', 'ca', 'fl', 'tx', 'ny', 'ar', 'co', 'ct', 'dc', 'de', 'ga', 'wy', 'il', 'nc', 'pa', 'oh', 'ia', 'id', 'in', 'ks', 'ky', 'la', 'ma', 'md'], // Batch 0
-    ['mi', 'nj', 'va', 'wa', 'tn', 'me', 'mn', 'mo', 'ms', 'mt', 'nd', 'ne', 'nh', 'nm', 'ok', 'or', 'pr', 'ri', 'sc', 'sd', 'vt', 'wi', 'wv'],       // Batch 1
-];
-
-const ALL_US_STATES = STATE_BATCHES.flat();
+const ALL_US_STATES = US_STATE_BATCHES.flat();
 
 async function scrapeStatesConcurrently(stateSlugs: string[], concurrency = 12): Promise<StateScrapeResult[]> {
     const results: StateScrapeResult[] = [];
@@ -57,11 +57,11 @@ export async function GET(request: NextRequest) {
                     ? ALL_US_STATES
                     : [specificState.toLowerCase().trim()];
             } else if (batchParam !== null && (batchParam === '0' || batchParam === '1')) {
-                targetStates = STATE_BATCHES[parseInt(batchParam, 10)];
+                targetStates = US_STATE_BATCHES[parseInt(batchParam, 10)];
             } else {
                 const currentMinute = new Date().getMinutes();
-                const batchIndex = Math.floor(currentMinute / 5) % STATE_BATCHES.length;
-                targetStates = STATE_BATCHES[batchIndex] || STATE_BATCHES[0];
+                const batchIndex = Math.floor(currentMinute / 5) % US_STATE_BATCHES.length;
+                targetStates = US_STATE_BATCHES[batchIndex] || US_STATE_BATCHES[0];
             }
         }
 
@@ -70,6 +70,7 @@ export async function GET(request: NextRequest) {
             pbSync,
             mmSync,
             mflSync,
+            xsOsSync,
             canadaSync,
             auSync,
             europeSync,
@@ -81,6 +82,7 @@ export async function GET(request: NextRequest) {
             syncOfficialPowerball(),
             syncOfficialMegaMillions(),
             syncOfficialMillionaireForLife(),
+            syncOfficialPowerballXsOs(),
             scrapeCanadaLotteries(),
             scrapeAustraliaLotteries(),
             scrapeEuropeLotteries(),
@@ -90,7 +92,7 @@ export async function GET(request: NextRequest) {
             targetStates.length > 0 ? scrapeStatesConcurrently(targetStates, 12) : Promise.resolve([])
         ]);
 
-        const nationalUpdates = [pbSync, mmSync, mflSync].filter(Boolean);
+        const nationalUpdates = [pbSync, mmSync, mflSync, xsOsSync].filter(Boolean);
 
         const totalStatesUpdated = stateResults.reduce((acc, r) => acc + (r.updatedCount || 0), 0);
 

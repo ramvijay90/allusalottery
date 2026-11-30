@@ -120,7 +120,11 @@ export interface UpsertDrawPayload {
  * Updates Game (only if incoming draw is >= current lastDrawDate) and upserts Result
  * without duplicating records on the same UTC calendar day.
  */
-export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPayload): Promise<boolean> {
+export async function upsertGameAndResult(
+    gameDoc: any,
+    payload: UpsertDrawPayload,
+    opts?: { skipRevalidate?: boolean }
+): Promise<boolean> {
     const incomingDateStr = utcDateStr(payload.drawDate);
     const existingDateStr = gameDoc.lastDrawDate ? utcDateStr(new Date(gameDoc.lastDrawDate)) : '';
 
@@ -153,7 +157,7 @@ export async function upsertGameAndResult(gameDoc: any, payload: UpsertDrawPaylo
             await gameDoc.save();
             changed = true;
             // Refresh game, history, and chart pages immediately inside Next.js runtime
-            if (gameDoc.stateSlug && gameDoc.slug) {
+            if (!opts?.skipRevalidate && gameDoc.stateSlug && gameDoc.slug) {
                 try {
                     const { revalidatePath } = await import('next/cache');
                     revalidatePath(`/results/${gameDoc.stateSlug}`);

@@ -842,7 +842,7 @@ export default function GameChartAnalytics({
                       return (
                         <span
                           key={i}
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center shadow-xs border-2 transition-all shrink-0 ${
+                          className={`min-w-8 sm:min-w-9 w-auto px-2 h-8 sm:h-9 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center shadow-xs border-2 transition-all shrink-0 ${
                             isHighlighted
                               ? 'bg-amber-500 text-white border-amber-600 scale-110 ring-2 ring-amber-300'
                               : 'bg-white text-slate-900 border-slate-200 group-hover:border-amber-300'
@@ -1062,7 +1062,7 @@ export default function GameChartAnalytics({
                               {d.numbers.map((n, idx) => (
                                 <span
                                   key={idx}
-                                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white text-slate-900 font-black text-xs sm:text-sm flex items-center justify-center border-2 border-slate-200 group-hover:border-amber-400 shadow-xs shrink-0"
+                                  className="min-w-8 sm:min-w-9 w-auto px-2 h-8 sm:h-9 rounded-xl bg-white text-slate-900 font-black text-xs sm:text-sm flex items-center justify-center border-2 border-slate-200 group-hover:border-amber-400 shadow-xs shrink-0"
                                 >
                                   {n}
                                 </span>
@@ -1125,7 +1125,7 @@ export default function GameChartAnalytics({
                         </div>
                         <div className="flex flex-wrap gap-1 justify-center items-center">
                           {d.numbers.map((n, idx) => (
-                            <span key={idx} className="w-6 h-6 rounded-md bg-white border border-slate-200 text-slate-900 font-bold text-[11px] flex items-center justify-center shadow-xs">
+                            <span key={idx} className="min-w-6 w-auto px-1.5 h-6 rounded-md bg-white border border-slate-200 text-slate-900 font-bold text-[11px] flex items-center justify-center shadow-xs">
                               {n}
                             </span>
                           ))}
@@ -1381,7 +1381,7 @@ export default function GameChartAnalytics({
                       {item.numbers.map((n: string, i: number) => (
                         <span
                           key={i}
-                          className="w-8 h-8 rounded-lg bg-slate-100 text-[#0f172a] text-xs font-black flex items-center justify-center border border-slate-200 group-hover:bg-white group-hover:border-[#f59e0b]/30 transition-all shadow-sm"
+                          className="min-w-8 w-auto px-2 h-8 rounded-lg bg-slate-100 text-[#0f172a] text-xs font-black flex items-center justify-center border border-slate-200 group-hover:bg-white group-hover:border-[#f59e0b]/30 transition-all shadow-sm"
                         >
                           {n}
                         </span>

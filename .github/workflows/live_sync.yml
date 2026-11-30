@@ -2,118 +2,30 @@ name: Automated Live Lottery Sync
 
 on:
   schedule:
-    # 1. Night National Jackpot Watcher (Powerball / Mega Millions / Lotto Max)
-    # 11:05 PM EST (04:05 UTC next day) - Mon, Wed, Sat nights (UTC: Tue, Thu, Sun -> 0,2,4)
-    - cron: '5 4 * * 0,2,4'
-    # 11:05 PM EST (04:05 UTC next day) - Tue, Fri nights (UTC: Wed, Sat -> 3,6)
-    - cron: '5 4 * * 3,6'
-
-    # 2. Entire Website All-States Sweeps (Midday & Evening)
-    # 1:30 PM EST (18:30 UTC) - All Midday Pick 3 / Pick 4 drawings across USA & Canada
-    - cron: '30 18 * * *'
-    # 7:30 PM EST (00:30 UTC next day) - All Evening Pick 3, Pick 4, Cash 5 drawings
-    - cron: '30 0 * * *'
-
+    # Draw-window precision sweeps (UTC) hitting fast API batches (zero Puppeteer)
+    - cron: '10 4 * * *'   # US Nightly National & Evening draws (11:10 PM EST)
+    - cron: '40 4 * * *'   # Late AZ/CA/WA Pacific & official JSON catchup (11:40 PM EST)
+    - cron: '30 18 * * *'  # US & Canada Midday Pick 3 / Pick 4 draws (1:30 PM EST)
+    - cron: '30 0 * * *'   # US East/Central Evening draws (7:30 PM EST)
+    - cron: '15 10 * * *'  # Australia / New Zealand draws + overnight catchup
+    - cron: '15 21 * * *'  # UK & Europe draws
   workflow_dispatch:
-    inputs:
-      target:
-        description: 'Select Sync Mode'
-        required: true
-        default: 'national_watcher'
-        type: choice
-        options:
-          - 'national_watcher'
-          - 'entire_site_shards'
-          - 'national_instant_sync'
 
 jobs:
-  # -------------------------------------------------------------
-  # Job 1: 60s Live Watcher for High-Jackpot National Drawings
-  # -------------------------------------------------------------
-  national-watcher:
-    if: "${{ github.event.inputs.target == 'national_watcher' || github.event.inputs.target == 'national_instant_sync' || (github.event_name == 'schedule' && (github.event.schedule == '5 4 * * 0,2,4' || github.event.schedule == '5 4 * * 3,6')) }}"
+  live-sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-
+    timeout-minutes: 5
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Install Puppeteer Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libasound2 libatk-bridge2.0-0 libatk1.0-0 libcairo2 libcups2 \
-            libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 libnspr4 libnss3 \
-            libpango-1.0-0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-            libxkbcommon0 fonts-liberation
-
-      - name: Run 60s Live Watcher
-        if: "${{ github.event.inputs.target == 'national_watcher' || github.event_name == 'schedule' }}"
+      - name: Sync Batch 0 (National, Powerball Xs & Os, Intl & 24 US States)
         env:
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          SCRAPER_PROXY: ${{ secrets.SCRAPER_PROXY }}
-          SCRAPER_PROXY_USERNAME: ${{ secrets.SCRAPER_PROXY_USERNAME }}
-          SCRAPER_PROXY_PASSWORD: ${{ secrets.SCRAPER_PROXY_PASSWORD }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          npx tsx lottery-scraper/live_watcher.ts
+          SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
+          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=0"
 
-      - name: Run Forced Instant Sync (Single Pass)
-        if: "${{ github.event.inputs.target == 'national_instant_sync' }}"
+      - name: Sync Batch 1 (National, Powerball Xs & Os, Intl & 23 US States)
         env:
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          SCRAPER_PROXY: ${{ secrets.SCRAPER_PROXY }}
-          SCRAPER_PROXY_USERNAME: ${{ secrets.SCRAPER_PROXY_USERNAME }}
-          SCRAPER_PROXY_PASSWORD: ${{ secrets.SCRAPER_PROXY_PASSWORD }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          npx tsx lottery-scraper/national_sync.ts --year=$(date +%Y) --force
-
-  # -------------------------------------------------------------
-  # Job 2: Entire Website All-States 4-Shard Parallel Sweep
-  # -------------------------------------------------------------
-  entire-site-sweep:
-    if: "${{ github.event.inputs.target == 'entire_site_shards' || (github.event_name == 'schedule' && (github.event.schedule == '30 18 * * *' || github.event.schedule == '30 0 * * *')) }}"
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ['1/4', '2/4', '3/4', '4/4'] # 4 runners execute at the exact same second in parallel
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Install Puppeteer Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libasound2 libatk-bridge2.0-0 libatk1.0-0 libcairo2 libcups2 \
-            libdbus-1-3 libdrm2 libgbm1 libglib2.0-0 libnspr4 libnss3 \
-            libpango-1.0-0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-            libxkbcommon0 fonts-liberation
-
-      - name: Run Sharded Batch Scraper (${{ matrix.shard }})
-        env:
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          SCRAPER_PROXY: ${{ secrets.SCRAPER_PROXY }}
-          SCRAPER_PROXY_USERNAME: ${{ secrets.SCRAPER_PROXY_USERNAME }}
-          SCRAPER_PROXY_PASSWORD: ${{ secrets.SCRAPER_PROXY_PASSWORD }}
-        run: |
-          npx tsx lottery-scraper/batch_runner.ts --shard=${{ matrix.shard }}
+          SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
+          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=1"
