@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/(.*).svg',
+        source: '/(.*)\\.(svg|png|ico|webp|jpg|jpeg|woff2)',
         headers: [
           {
             key: 'Cache-Control',
@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Edge CDN Cache Shield for HTML pages (1m fresh + fast SWR for live results)
-        source: '/((?!api|_next).*)',
+        source: '/((?!api|_next|.*\\.(?:svg|png|ico|webp|jpg|jpeg|woff2)).*)',
         headers: [
           {
             key: 'Cache-Control',

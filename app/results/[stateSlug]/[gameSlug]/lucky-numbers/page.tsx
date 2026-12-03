@@ -172,10 +172,10 @@ export default async function GameLuckyNumbersPage({ params }: { params: Promise
           >
             <ChevronLeft size={14} className="text-[#f59e0b]" /> BACK TO {game.name.toUpperCase()} RESULTS
           </Link>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0f172a] tracking-tighter mb-3">
+          <h1 className="text-[24px] sm:text-4xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15] mb-3">
             {state.name} {game.name} Lucky Number Generator ({currentYear})
           </h1>
-          <p className="text-slate-500 font-medium text-sm sm:text-base max-w-3xl">
+          <p className="text-slate-500 font-normal text-sm sm:text-base max-w-3xl leading-relaxed min-h-[68px] sm:min-h-[48px]">
             Generate instant {game.name} quick picks, touch-drum draws, numerology seeds, horoscope sets, or scramble your own numbers tailored to {state.name}&apos;s matrix ({preset.category.mainBalls} numbers from {preset.category.mainRange?.[0]}–{preset.category.mainRange?.[1]}).
           </p>
         </div>

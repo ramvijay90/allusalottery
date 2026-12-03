@@ -136,21 +136,16 @@ export default async function DedicatedLuckyGeneratorPage({ params }: { params: 
       />
 
       {/* Hero Section */}
-      <section className="relative bg-[#0f172a] pt-12 pb-14 overflow-hidden border-b border-white/10 text-white text-center">
-        <div className="absolute top-0 left-0 w-full h-full opacity-30">
-          <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/20 rounded-full blur-[120px]"></div>
-          <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#f59e0b]/20 rounded-full blur-[100px]"></div>
-        </div>
-
+      <section className="relative bg-[#0f172a] bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(217,119,6,0.12),transparent_55%)] pt-12 pb-14 overflow-hidden border-b border-white/10 text-white text-center">
         <div className="container mx-auto px-4 relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#f59e0b] font-bold text-xs uppercase tracking-wider mb-4">
             <span>{category.flag}</span>
             <span>{category.country} • {category.region} Lottery Tool</span>
           </div>
-          <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tight leading-tight max-w-4xl">
+          <h1 className="text-[26px] sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-4 tracking-tight leading-[1.15] max-w-4xl">
             {category.h1Title}
           </h1>
-          <p className="text-base md:text-lg text-slate-300 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed min-h-[72px] sm:min-h-[56px]">
             {category.seoDescription}
           </p>
         </div>

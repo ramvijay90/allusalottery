@@ -167,10 +167,10 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
                     <Link href={`/results/${state.slug}/${game.slug}`} className="text-slate-400 hover:text-[#0f172a] text-xs font-bold uppercase tracking-widest mb-4 inline-flex items-center gap-1 transition-colors">
                         <ChevronLeft size={14} className="text-[#f59e0b]" /> LATEST {game.name.toUpperCase()} DRAW
                     </Link>
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0f172a] tracking-tighter mb-4">
+                    <h1 className="text-[24px] sm:text-4xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15] mb-4">
                         {state.name} {game.name} 2026 Visual Chart &amp; Number Analytics
                     </h1>
-                    <p className="text-slate-500 font-medium text-sm sm:text-base max-w-3xl">
+                    <p className="text-slate-500 font-normal text-sm sm:text-base max-w-3xl leading-relaxed min-h-[68px] sm:min-h-[48px]">
                         Comprehensive interactive 2026 lottery charts for {state.name} {game.name}. Study monthly winning patterns, day-of-week frequencies, hot vs cold digits, and overdue pending numbers.
                     </p>
                 </div>
@@ -181,6 +181,7 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
                     altText={`${state.name} ${game.name} 2026 Visual Chart`}
                     title={`${state.name} ${game.name} Chart 2026`}
                     downloadFileName={`${state.slug}-${game.slug}-chart-2026.png`}
+                    priority={true}
                 />
 
                 {/* Before Content Ad */}

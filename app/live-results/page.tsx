@@ -157,6 +157,7 @@ async function getLiveResults() {
         // Fetch games that actually have numbers recorded, sorted by latest draw date
         // Limit to 40 games to keep the feed punchy but comprehensive
         const games = await Game.find({ numbers: { $not: { $size: 0 } } })
+                                .select('name slug stateSlug lastDrawDate jackpot numbers powerBall bonusBall')
                                 .sort({ lastDrawDate: -1, updatedAt: -1 })
                                 .limit(40)
                                 .lean();
@@ -164,7 +165,7 @@ async function getLiveResults() {
         // To display the State Name properly, we need to populate state information
         // In this architecture, Game only stores stateSlug, so we fetch States separately
         const stateSlugs = [...new Set(games.map(g => g.stateSlug))];
-        const states = await State.find({ slug: { $in: stateSlugs } }).lean();
+        const states = await State.find({ slug: { $in: stateSlugs } }).select('slug name').lean();
         
         const stateMap = states.reduce((acc: any, state: any) => {
             acc[state.slug] = state.name;
@@ -220,20 +221,20 @@ export default async function LiveResultsPage() {
 
             {/* Main Content Column */}
             <main className="w-full max-w-4xl mx-auto lg:mx-0">
-                <div className="mb-10">
+                <div className="mb-8">
                     <div className="flex items-center gap-3 mb-2">
-                        <span className="w-12 h-12 bg-red-600 text-white rounded-xl flex items-center justify-center shadow-lg relative">
+                        <span className="w-12 h-12 shrink-0 bg-red-600 text-white rounded-xl flex items-center justify-center shadow-lg relative">
                             <Zap size={24} className="animate-pulse" />
                             <span className="absolute -top-1 -right-1 flex h-3 w-3">
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
                             </span>
                         </span>
-                        <h1 className="text-3xl md:text-5xl font-black text-[#0f172a] tracking-tighter">
+                        <h1 className="text-[26px] sm:text-4xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15]">
                             Live Lottery Results Today & <span className="text-red-600">Winning Numbers</span>
                         </h1>
                     </div>
-                    <p className="text-slate-500 font-medium max-w-xl">
+                    <p className="text-sm sm:text-base text-slate-500 font-normal max-w-xl leading-relaxed min-h-[72px] sm:min-h-[52px]">
                         Watch instantly as state lotteries clear their drawings. The most absolutely recent global winners are pushed to the top of this feed.
                     </p>
                 </div>

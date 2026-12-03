@@ -124,6 +124,7 @@ export default function GameChartAnalytics({
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [selectedWeekday, setSelectedWeekday] = useState<string>('all');
   const [searchNumber, setSearchNumber] = useState<string>('');
+  const [visibleLatestCount, setVisibleLatestCount] = useState<number>(18);
   const [loading, setLoading] = useState(false);
   const [loadingYear, setLoadingYear] = useState(false);
   const [page, setPage] = useState(1);
@@ -371,6 +372,11 @@ export default function GameChartAnalytics({
     });
   }, [history, selectedYear, selectedMonth, searchNumber]);
 
+  const hasLatestFilter = selectedYear !== 'all' || selectedMonth !== 'all' || searchNumber.trim().length > 0;
+  const displayedLatestHistory = hasLatestFilter
+    ? filteredHistory
+    : filteredHistory.slice(0, visibleLatestCount);
+
   const loadMore = async () => {
     setLoading(true);
     try {
@@ -523,6 +529,7 @@ export default function GameChartAnalytics({
             <div className="bg-slate-50 p-2 rounded-2xl border border-slate-200 flex items-center gap-2">
               <input
                 type="text"
+                aria-label="Share URL"
                 readOnly
                 value={shareData.url || (typeof window !== 'undefined' ? window.location.href : '')}
                 className="bg-transparent text-xs font-bold text-slate-700 w-full px-2 outline-none select-all truncate"
@@ -673,6 +680,7 @@ export default function GameChartAnalytics({
                 <Calendar size={14} className="text-amber-600 shrink-0" />
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider whitespace-nowrap">Year:</span>
                 <select
+                  aria-label="Filter draws by year"
                   value={selectedYear}
                   onChange={(e) => handleYearChange(e.target.value)}
                   className="bg-transparent text-slate-900 text-xs font-black focus:outline-none cursor-pointer whitespace-nowrap"
@@ -691,6 +699,7 @@ export default function GameChartAnalytics({
                 <Clock size={14} className="text-slate-500 shrink-0" />
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider whitespace-nowrap">Month:</span>
                 <select
+                  aria-label="Filter draws by month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
                   className="bg-transparent text-slate-900 text-xs font-black focus:outline-none cursor-pointer whitespace-nowrap"
@@ -715,6 +724,7 @@ export default function GameChartAnalytics({
               <div className="relative shrink-0">
                 <input
                   type="text"
+                  aria-label="Search draw number"
                   placeholder="Search number (e.g. 17)..."
                   value={searchNumber}
                   onChange={(e) => setSearchNumber(e.target.value)}
@@ -792,7 +802,7 @@ export default function GameChartAnalytics({
 
           {/* Chart Cards Grid - Spacious layout for 5-ball, 6-ball & 7-ball schemes */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-            {filteredHistory.map((item, idx) => {
+            {displayedLatestHistory.map((item, idx) => {
               const formattedDate = formatDateUTC(item.date, { month: 'short', day: 'numeric', year: 'numeric' });
               const weekday = formatWeekdayUTC(item.date, 'short');
               const cleanJp = cleanJackpot(item.jackpot);
@@ -853,6 +863,25 @@ export default function GameChartAnalytics({
               );
             })}
           </div>
+
+          {!hasLatestFilter && filteredHistory.length > visibleLatestCount && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLatestCount((c) => c + 24)}
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+              >
+                Show More Draws ({Math.min(24, filteredHistory.length - visibleLatestCount)} more)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleLatestCount(filteredHistory.length)}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                Show All {filteredHistory.length} Draws
+              </button>
+            </div>
+          )}
         </div>
       )}
 

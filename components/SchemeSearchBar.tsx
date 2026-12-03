@@ -105,18 +105,18 @@ export default function SchemeSearchBar({ initialQuery = '' }: { initialQuery?: 
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search lottery scheme or state (e.g. Powerball, Double Play, Pick 3, Lotto Max)..."
           aria-label="Search lottery scheme or state"
-          className="flex-1 py-3 px-2 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
+          className="flex-1 h-11 py-2.5 px-2 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
         />
         <button
           type="submit"
-          className="bg-[#f59e0b] hover:bg-amber-400 text-[#0f172a] font-black text-xs sm:text-sm px-4 sm:px-6 py-3 rounded-xl transition-all shrink-0 uppercase tracking-wider cursor-pointer"
+          className="bg-[#f59e0b] hover:bg-amber-400 text-[#0f172a] font-extrabold text-xs sm:text-sm h-11 px-4 sm:px-6 rounded-xl transition-all shrink-0 uppercase tracking-wider cursor-pointer"
         >
           Search
         </button>
       </form>
 
       {/* Quick-Search Scheme Chips */}
-      <div className="flex flex-wrap justify-center items-center gap-1.5 mt-3 text-xs">
+      <div className="flex flex-wrap justify-center items-center content-start gap-1.5 mt-3 text-xs min-h-[64px] sm:min-h-[30px]">
         <span className="text-slate-400 font-bold mr-1">Try:</span>
         {QUICK_SCHEME_CHIPS.map((chip) => (
           <Link

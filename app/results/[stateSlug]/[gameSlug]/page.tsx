@@ -368,7 +368,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     <Link href={`/results/${state.slug}`} className="text-slate-400 hover:text-[#0f172a] text-xs font-bold uppercase tracking-widest mb-4 inline-flex items-center gap-1 transition-colors">
                         <ChevronLeft size={14} className="text-[#f59e0b]" /> ALL {state.name} RESULTS
                     </Link>
-                    <h1 className="text-4xl md:text-5xl font-black text-[#0f172a] tracking-tighter mb-4">
+                    <h1 className="text-[26px] sm:text-4xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15] mb-4">
                         {pageH1}
                     </h1>
                     <div className="flex flex-wrap items-center gap-6">
@@ -383,19 +383,8 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     </div>
                 </div>
 
-                {/* Before Content Ad (Placed near top fold above Chart Card for stronger mobile viewability) */}
-                <BeforeContentAd />
-
-                {/* Visual Image Preview & Printable Download for Google Discover / Images (Klsite Style) */}
-                <ChartImagePreview
-                    imageSrc={`/results/${state.slug}/${game.slug}/opengraph-image`}
-                    altText={`${state.name} ${game.name} Winning Numbers Chart 2026 - Official Drawing`}
-                    title={`${state.name} ${game.name} Chart 2026`}
-                    downloadFileName={`${state.slug}-${game.slug}-chart-2026.png`}
-                />
-
-                {/* Latest Result Hero Card - Matching High-End OG Card Design */}
-                <div className="relative bg-gradient-to-br from-[#0a1128] via-[#102046] to-[#050b18] text-white rounded-[32px] p-6 sm:p-10 md:p-12 shadow-2xl mb-12 sm:mb-16 overflow-hidden border border-white/10 text-center">
+                {/* Latest Result Hero Card - Instant Pure SSR LCP Card */}
+                <div className="relative bg-gradient-to-br from-[#0a1128] via-[#102046] to-[#050b18] text-white rounded-[32px] p-6 sm:p-10 md:p-12 shadow-2xl mb-8 overflow-hidden border border-white/10 text-center">
                     <div className="relative z-10 flex flex-col items-center">
                         {/* Gold State Badge */}
                         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black uppercase tracking-[0.2em] mb-3 shadow-sm">
@@ -470,6 +459,17 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_70%)] pointer-events-none"></div>
                     <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,transparent_70%)] pointer-events-none"></div>
                 </div>
+
+                {/* Before Content Ad (Placed directly after high-intent winning numbers for 0 LCP interference & strong viewability) */}
+                <BeforeContentAd />
+
+                {/* Visual Image Preview & Printable Download for Google Discover / Images (Klsite Style) */}
+                <ChartImagePreview
+                    imageSrc={`/results/${state.slug}/${game.slug}/opengraph-image`}
+                    altText={`${state.name} ${game.name} Winning Numbers Chart 2026 - Official Drawing`}
+                    title={`${state.name} ${game.name} Chart 2026`}
+                    downloadFileName={`${state.slug}-${game.slug}-chart-2026.png`}
+                />
 
                 {/* History & Interactive Winning Chart Section */}
                 <div className="mb-12">

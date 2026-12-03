@@ -168,10 +168,10 @@ export default async function GameHistoryPage({ params }: { params: Promise<{ st
                     <Link href={`/results/${state.slug}/${game.slug}`} className="text-slate-400 hover:text-[#0f172a] text-xs font-bold uppercase tracking-widest mb-4 inline-flex items-center gap-1 transition-colors">
                         <ChevronLeft size={14} className="text-[#f59e0b]" /> LATEST {game.name.toUpperCase()} DRAW
                     </Link>
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0f172a] tracking-tighter mb-4">
+                    <h1 className="text-[24px] sm:text-4xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15] mb-4">
                         {state.name} {game.name} Past Results &amp; Draw History Archive
                     </h1>
-                    <p className="text-slate-500 font-medium text-sm sm:text-base max-w-3xl">
+                    <p className="text-slate-500 font-normal text-sm sm:text-base max-w-3xl leading-relaxed min-h-[68px] sm:min-h-[48px]">
                         Explore full verified past winning numbers for {state.name} {game.name} from {currentYear} and prior years. Filter by year, month, or search specific numbers.
                     </p>
                 </div>

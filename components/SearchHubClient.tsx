@@ -135,7 +135,7 @@ export default function SearchHubClient({
         <button
           type="button"
           onClick={() => setActiveTab('scheme')}
-          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
             activeTab === 'scheme'
               ? 'bg-[#0f172a] text-[#f59e0b] shadow-md'
               : 'text-slate-600 hover:text-slate-900'
@@ -147,7 +147,7 @@ export default function SearchHubClient({
         <button
           type="button"
           onClick={() => setActiveTab('check')}
-          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
             activeTab === 'check'
               ? 'bg-[#0f172a] text-[#f59e0b] shadow-md'
               : 'text-slate-600 hover:text-slate-900'
@@ -167,6 +167,7 @@ export default function SearchHubClient({
                 <Search size={18} className="text-slate-400 mr-2 shrink-0" />
                 <input
                   type="text"
+                  aria-label="Search lottery scheme or state name"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Enter scheme or state name (e.g. powerball, double play, mega millions, pick 3, lotto max)..."
@@ -380,6 +381,7 @@ export default function SearchHubClient({
                 </label>
                 <input
                   type="text"
+                  aria-label="Your Main Numbers"
                   value={checkNumbersInput}
                   onChange={(e) => setCheckNumbersInput(e.target.value)}
                   placeholder="e.g. 23, 43, 57, 58, 68"
@@ -393,6 +395,7 @@ export default function SearchHubClient({
                 </label>
                 <input
                   type="text"
+                  aria-label="Power or Bonus Ball"
                   value={checkPbInput}
                   onChange={(e) => setCheckPbInput(e.target.value.replace(/[^0-9]/g, ''))}
                   placeholder="Optional (12)"
@@ -406,6 +409,7 @@ export default function SearchHubClient({
                 </label>
                 <input
                   type="text"
+                  aria-label="Scheme or Game Filter"
                   value={checkSchemeFilter}
                   onChange={(e) => setCheckSchemeFilter(e.target.value)}
                   placeholder="e.g. powerball"

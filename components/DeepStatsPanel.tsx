@@ -374,6 +374,7 @@ export default function DeepStatsPanel({
             </label>
             <input
               type="text"
+              aria-label="Your Main Selections"
               value={activeTicketText}
               onChange={(e) => setTicketText(e.target.value)}
               placeholder="e.g. 5, 12, 24, 30, 40"
@@ -387,6 +388,7 @@ export default function DeepStatsPanel({
               </label>
               <input
                 type="text"
+                aria-label="Bonus or Powerball number"
                 value={bonusText}
                 onChange={(e) => setBonusText(e.target.value)}
                 placeholder="Optional"

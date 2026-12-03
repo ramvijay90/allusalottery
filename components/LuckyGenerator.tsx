@@ -794,7 +794,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <Link
                   key={tab.id}
                   href={tab.href}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors border ${
                     isTabActive
                       ? 'bg-[#f59e0b] text-slate-950 border-amber-500 shadow-sm'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
@@ -930,6 +930,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 </label>
                 <input
                   type="text"
+                  aria-label="Your Name (Optional)"
                   value={numName}
                   onChange={(e) => setNumName(e.target.value)}
                   placeholder="e.g. Alex Taylor"
@@ -943,6 +944,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 </label>
                 <input
                   type="date"
+                  aria-label="Birth Date"
                   value={numDob}
                   onChange={(e) => setNumDob(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-3 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#f59e0b]/50"
@@ -954,10 +956,10 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
           {/* Horoscope Sign Selector */}
           {activeMode === 'horoscope' && (
             <div className="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
-              <label className="flex items-center gap-1 text-[9px] font-black text-slate-500 uppercase tracking-widest">
+              <div className="flex items-center gap-1 text-[9px] font-black text-slate-500 uppercase tracking-widest">
                 <Sparkles size={11} className="text-[#f59e0b]" />
                 <span>Select Zodiac Sign</span>
-              </label>
+              </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {ZODIAC_SIGNS.map((sign) => (
                   <button
@@ -988,6 +990,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 </label>
                 <textarea
                   rows={3}
+                  aria-label="Your Numbers Pool to Scramble"
                   value={scramblerInput}
                   onChange={(e) => setScramblerInput(e.target.value)}
                   placeholder="Enter numbers separated by commas or spaces..."
@@ -999,6 +1002,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                   <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Tickets</label>
                   <input
                     type="number"
+                    aria-label="Number of tickets to scramble"
                     min="1"
                     max="100"
                     value={ticketCount}
@@ -1010,6 +1014,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                   <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Balls / Line</label>
                   <input
                     type="number"
+                    aria-label="Balls per line"
                     min="1"
                     max="20"
                     value={scramblerPickLen}
@@ -1026,7 +1031,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
             <div className="w-full space-y-4">
               {activeCategory.id === 'board' && (
                 <div className="flex flex-col items-center pb-2">
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 text-center">Board Count</label>
+                  <div className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 text-center">Board Count</div>
                   <div className="flex gap-2">
                     {[3, 4, 5].map((num) => (
                       <button
@@ -1061,6 +1066,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     </label>
                     <input
                       type="number"
+                      aria-label={activeMode === 'standard' || activeMode === 'numerology' || activeMode === 'horoscope' ? 'Tickets' : 'Numbers'}
                       min="1"
                       max="100"
                       value={ticketCount}
@@ -1075,6 +1081,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                       </label>
                       <input
                         type="number"
+                        aria-label="Balls per line"
                         min="1"
                         max="25"
                         value={mainPickCount}
@@ -1092,6 +1099,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 text-center">Select Board</label>
                     <div className="relative w-full">
                       <select
+                        aria-label="Select Board"
                         value={activeBoardTab}
                         onChange={(e) => setActiveBoardTab(e.target.value)}
                         className="w-full bg-white border-2 border-slate-100 rounded-2xl py-2 px-4 font-black text-sm text-center shadow-sm focus:outline-none appearance-none cursor-pointer pr-10"
@@ -1109,7 +1117,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                   </div>
 
                   <div className="w-full flex flex-col items-center">
-                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 text-center">Choose a Number (0 - 9)</label>
+                    <div className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 text-center">Choose a Number (0 - 9)</div>
                     <div className="grid grid-cols-3 gap-1.5">
                       {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
                         <button
@@ -1135,6 +1143,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                   <label className="text-[10px] font-black text-[#0f172a] uppercase tracking-widest mb-1 text-center">Previous Result</label>
                   <input
                     type="text"
+                    aria-label="Previous Result"
                     maxLength={5}
                     value={previousResultInput}
                     onChange={(e) => setPreviousResultInput(e.target.value.replace(/[^0-9]/g, ''))}
@@ -1149,6 +1158,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-center">From</label>
                     <input
                       type="number"
+                      aria-label="Range minimum number"
                       value={rangeFrom}
                       onChange={(e) => setRangeFrom(parseInt(e.target.value, 10) || 0)}
                       className="w-16 bg-white border border-slate-200 rounded-lg py-1 font-bold text-center text-xs focus:outline-none"
@@ -1158,6 +1168,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-center">To</label>
                     <input
                       type="number"
+                      aria-label="Range maximum number"
                       value={rangeTo}
                       onChange={(e) => setRangeTo(parseInt(e.target.value, 10) || 1)}
                       className="w-16 bg-white border border-slate-200 rounded-lg py-1 font-bold text-center text-xs focus:outline-none"
@@ -1175,6 +1186,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     </label>
                     <input
                       type="text"
+                      aria-label="Mix Your Lucky Numbers (Include)"
                       value={includeInput}
                       onChange={(e) => setIncludeInput(e.target.value)}
                       placeholder="e.g. 7, 14, 21"
@@ -1187,6 +1199,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     </label>
                     <input
                       type="text"
+                      aria-label="Exclude Numbers"
                       value={excludeInput}
                       onChange={(e) => setExcludeInput(e.target.value)}
                       placeholder="e.g. 13, 66"
@@ -1244,6 +1257,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-center">Numbers</label>
                 <input
                   type="number"
+                  aria-label="Numbers to generate"
                   min="1"
                   max="100"
                   value={ticketCount}
@@ -1255,6 +1269,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-center">Digits (2-5)</label>
                 <input
                   type="number"
+                  aria-label="Digits (2-5)"
                   min="2"
                   max="5"
                   value={digitLength}
@@ -1304,6 +1319,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-center">Tickets to Generate</label>
                 <input
                   type="number"
+                  aria-label="Tickets to Generate"
                   min="1"
                   max="100"
                   value={ticketCount}
@@ -1321,6 +1337,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 text-center">Pick Main Ball</label>
                     <input
                       type="number"
+                      aria-label="Pick Main Ball count"
                       min="1"
                       max="100"
                       value={customMainBalls}
@@ -1332,6 +1349,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 text-center">Range From 1 To</label>
                     <input
                       type="number"
+                      aria-label="Main pool maximum number"
                       min="1"
                       max="1000"
                       value={customMainMax}
@@ -1351,6 +1369,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 text-center">Pick Bonus Ball</label>
                     <input
                       type="number"
+                      aria-label="Pick Bonus Ball count"
                       min="0"
                       max="50"
                       value={customSpecialBalls}
@@ -1362,6 +1381,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                     <label className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1 text-center">Range From 1 To</label>
                     <input
                       type="number"
+                      aria-label="Bonus pool maximum number"
                       min="1"
                       max="1000"
                       value={customSpecialMax}
@@ -1436,6 +1456,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 text-center">Base Numbers</label>
                 <input
                   type="text"
+                  aria-label="Base Numbers"
                   maxLength={10}
                   value={boxInput}
                   onChange={(e) => setBoxInput(e.target.value.replace(/[^0-9]/g, ''))}
@@ -1447,6 +1468,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 text-center">Digits</label>
                 <input
                   type="number"
+                  aria-label="Digits"
                   min="2"
                   max={boxInput.length > 2 ? Math.min(boxInput.length, 10) : 10}
                   value={comboLength}

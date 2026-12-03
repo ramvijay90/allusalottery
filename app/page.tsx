@@ -120,8 +120,8 @@ async function getStates(country?: string) {
       query.country = { $in: ['US', 'Canada', 'Australia', 'Europe', 'New Zealand', 'Africa'] };
     }
     
-    // Sort by name
-    const states = await State.find(query).sort({ name: 1 }).lean();
+    // Sort by name with lean projection to keep SSR/RSC payload compact
+    const states = await State.find(query).select('_id slug name country').sort({ name: 1 }).lean();
     return JSON.parse(JSON.stringify(states));
   } catch (error) {
     console.error("Database connection failed:", error);
@@ -321,11 +321,11 @@ export default async function Home() {
             <Zap size={14} className="text-[#f59e0b]" />
             <span className="text-xs font-bold text-white uppercase tracking-widest">Live Results & Updates</span>
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-6 tracking-tighter leading-tight">
+          <h1 className="text-[30px] sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-6 tracking-tight leading-[1.15]">
             USA Lottery Results Today & <br />
             <span className="text-[#f59e0b]">Live Winning Numbers</span>
           </h1>
-          <p className="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-8 font-medium">
+          <p className="text-slate-300 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 font-normal leading-relaxed min-h-[104px] sm:min-h-[64px]">
             Verified live lottery results, prize payouts, 2026 visual charts &amp; scheme search across USA, Canada, UK, Europe, Australia, New Zealand &amp; Africa.
           </p>
 

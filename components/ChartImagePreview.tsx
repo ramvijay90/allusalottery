@@ -9,6 +9,7 @@ interface ChartImagePreviewProps {
   altText: string;
   title: string;
   downloadFileName?: string;
+  priority?: boolean;
 }
 
 export default function ChartImagePreview({
@@ -16,6 +17,7 @@ export default function ChartImagePreview({
   altText,
   title,
   downloadFileName = 'lottery-chart-2026.png',
+  priority = false,
 }: ChartImagePreviewProps) {
   const [downloading, setDownloading] = useState(false);
 
@@ -54,8 +56,8 @@ export default function ChartImagePreview({
           height={630}
           sizes="(max-width: 768px) 100vw, 896px"
           quality={75}
-          priority
-          fetchPriority="high"
+          priority={priority}
+          fetchPriority={priority ? 'high' : undefined}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 

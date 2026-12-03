@@ -152,10 +152,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#f59e0b] text-xs font-black uppercase tracking-widest">
             Unified Lottery Results &amp; Ticket Checker
           </div>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight">
+          <h1 className="text-[26px] sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15]">
             Lottery Search &amp; <span className="text-[#f59e0b]">Scheme Explorer</span>
           </h1>
-          <p className="text-slate-300 text-sm sm:text-base">
+          <p className="text-slate-300 text-sm sm:text-base font-normal leading-relaxed min-h-[66px] sm:min-h-[48px]">
             Search any scheme (like <strong>Powerball</strong> &amp; <strong>Powerball Double Play</strong>) or check your ticket numbers across verified past drawings.
           </p>
         </div>

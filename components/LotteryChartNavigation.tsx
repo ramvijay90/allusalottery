@@ -46,9 +46,9 @@ export default function LotteryChartNavigation({ stateSlug, gameSlug }: LotteryC
               key={item.href}
               href={item.href}
               prefetch={false}
-              className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
+              className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
                 isActive
-                  ? 'bg-[#f59e0b] text-[#0f172a] shadow-lg shadow-amber-500/20 scale-105 ring-2 ring-amber-400'
+                  ? 'bg-[#f59e0b] text-[#0f172a] shadow-lg shadow-amber-500/20 ring-2 ring-amber-400'
                   : 'bg-white text-slate-700 hover:bg-slate-50 hover:text-[#0f172a] border border-slate-200 shadow-sm'
               }`}
             >

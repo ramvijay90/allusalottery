@@ -348,14 +348,14 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div>
                             <div className="flex items-center gap-3 mb-2">
-                                <span className="w-12 h-12 bg-[#0f172a] text-[#f59e0b] rounded-xl flex items-center justify-center text-sm font-black shadow-lg">
+                                <span className="w-12 h-12 shrink-0 bg-[#0f172a] text-[#f59e0b] rounded-xl flex items-center justify-center text-sm font-extrabold shadow-lg">
                                     {STATE_ABBREVIATIONS[state.slug] || state.slug.substring(0, 2).toUpperCase()}
                                 </span>
-                                <h1 className="text-3xl md:text-4xl font-black text-[#0f172a] tracking-tighter">
-                                    {state.name} Lottery Results Today & Winning Numbers
+                                <h1 className="text-[24px] sm:text-3xl md:text-4xl font-extrabold text-[#0f172a] tracking-tight leading-[1.15]">
+                                    {state.name} Lottery Results Today &amp; Winning Numbers
                                 </h1>
                             </div>
-                            <p className="text-slate-500 font-medium">Official winning numbers and latest jackpots.</p>
+                            <p className="text-sm sm:text-base text-slate-500 font-normal leading-relaxed min-h-[24px]">Official winning numbers and latest jackpots.</p>
                         </div>
                     </div>
                 </div>
@@ -366,6 +366,7 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                     altText={`${state.name} Lottery Results Chart 2026 - Today Winning Numbers`}
                     title={`${state.name} Lottery Results Chart 2026`}
                     downloadFileName={`${state.slug}-lottery-results-chart-2026.png`}
+                    priority={true}
                 />
 
                 {/* Before Content Ad */}
