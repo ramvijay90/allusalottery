@@ -35,7 +35,11 @@ async function scrapeStatesConcurrently(stateSlugs: string[], concurrency = 12):
 
 export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
-    const secret = searchParams.get('secret');
+    const authHeader = request.headers.get('authorization') || '';
+    const bearerSecret = authHeader.toLowerCase().startsWith('bearer ')
+        ? authHeader.slice(7).trim()
+        : '';
+    const secret = bearerSecret || searchParams.get('secret');
 
     const expectedSecret = process.env.CRON_SECRET || 'allusa_cron_secure_2026';
     if (secret !== expectedSecret) {
@@ -148,3 +152,5 @@ export async function GET(request: NextRequest) {
         }, { status: 500 });
     }
 }
+
+export { GET as POST };

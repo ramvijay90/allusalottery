@@ -9,6 +9,7 @@ import MultiplexAd from '@/components/ads/MultiplexAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 import InFeedAd from '@/components/ads/InFeedAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
+import NavActionLink from '@/components/NavActionLink';
 
 function cleanJackpot(jackpotStr?: string): string {
   if (!jackpotStr) return '';
@@ -301,9 +302,9 @@ export default async function LiveResultsPage() {
                                 </div>
 
                                 <div className="flex justify-end pr-2">
-                                    <Link href={`/results/${game.stateSlug}/${game.slug}`} prefetch={false} className="text-xs font-black text-slate-400 hover:text-[#0f172a] uppercase tracking-widest flex items-center gap-1 transition-colors">
-                                        View History <ChevronRight size={14} />
-                                    </Link>
+                                    <NavActionLink href={`/results/${game.stateSlug}/${game.slug}`} prefetch={false} spinnerSize={14} trailingIcon={<ChevronRight size={14} />} className="text-xs font-black text-slate-400 hover:text-[#0f172a] uppercase tracking-widest flex items-center gap-1 transition-colors">
+                                        View History
+                                    </NavActionLink>
                                 </div>
                             </div>
                             

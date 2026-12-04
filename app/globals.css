@@ -53,4 +53,10 @@
     content-visibility: auto;
     contain-intrinsic-size: 1px 900px;
   }
+
+  .nav-action-link:has([data-nav-pending="true"]) {
+    opacity: 0.8;
+    cursor: wait;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.75);
+  }
 }

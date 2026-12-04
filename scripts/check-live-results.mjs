@@ -78,6 +78,10 @@ async function main() {
     for (const batch of [0, 1]) {
       const t0 = Date.now();
       const r = await fetch(`${BASE_URL}/api/cron/live-sync?secret=${encodeURIComponent(CRON_SECRET)}&batch=${batch}`, {
+        headers: {
+          'User-Agent': 'allusalottery-cron/1.0 (+https://allusalottery.com)',
+          'Authorization': `Bearer ${CRON_SECRET}`,
+        },
         signal: AbortSignal.timeout(60000),
       });
       const json = await r.json().catch(() => ({}));

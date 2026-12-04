@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { BarChart3, Clock, Sparkles, Wand2 } from 'lucide-react';
+import NavActionLink from '@/components/NavActionLink';
 
 interface GameSubNavProps {
   stateSlug: string;
@@ -43,18 +43,19 @@ export default function GameSubNav({ stateSlug, gameSlug, currentSection }: Game
         {tabs.map((tab) => {
           const isActive = currentSection === tab.id;
           return (
-            <Link
+            <NavActionLink
               key={tab.id}
               href={tab.href}
+              spinnerSize={16}
+              leadingIcon={<span className={isActive ? 'text-[#f59e0b]' : 'text-slate-400'}>{tab.icon}</span>}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
                 isActive
                   ? 'bg-[#0f172a] text-[#f59e0b] shadow-md shadow-slate-900/20'
                   : 'text-slate-600 hover:text-[#0f172a] hover:bg-white/60'
               }`}
             >
-              <span className={isActive ? 'text-[#f59e0b]' : 'text-slate-400'}>{tab.icon}</span>
               <span>{tab.label}</span>
-            </Link>
+            </NavActionLink>
           );
         })}
       </div>

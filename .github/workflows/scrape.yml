@@ -17,11 +17,11 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
-          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=0"
+          curl -fsS --max-time 55 -A "allusalottery-cron/1.0 (+https://allusalottery.com)" -H "Authorization: Bearer ${SECRET}" "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=0"
 
       - name: Sync Batch 1 (National, Powerball Xs & Os, Intl & 23 US States) + Revalidate Cache
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           SECRET="${CRON_SECRET:-allusa_cron_secure_2026}"
-          curl -fsS --max-time 55 "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=1"
+          curl -fsS --max-time 55 -A "allusalottery-cron/1.0 (+https://allusalottery.com)" -H "Authorization: Bearer ${SECRET}" "https://allusalottery.com/api/cron/live-sync?secret=${SECRET}&batch=1"

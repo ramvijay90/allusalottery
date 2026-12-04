@@ -12,6 +12,7 @@ import InFeedAd from '@/components/ads/InFeedAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import ChartImagePreview from '@/components/ChartImagePreview';
 import LotteryChartNavigation from '@/components/LotteryChartNavigation';
+import NavActionLink from '@/components/NavActionLink';
 import { getCountryKeywordBundle, formatDrawSummaryLine } from '@/lib/seoKeywords';
 import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
 
@@ -423,18 +424,18 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Result Cached</span>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <Link href={`/results/${state.slug}/${game.slug}/lucky-numbers`} prefetch={false} className="bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        <NavActionLink href={`/results/${state.slug}/${game.slug}/lucky-numbers`} prefetch={false} spinnerSize={12} className="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             Lucky Numbers
-                                        </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}/chart`} prefetch={false} className="bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        </NavActionLink>
+                                        <NavActionLink href={`/results/${state.slug}/${game.slug}/chart`} prefetch={false} spinnerSize={12} className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             2026 Chart
-                                        </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}/history`} prefetch={false} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
+                                        </NavActionLink>
+                                        <NavActionLink href={`/results/${state.slug}/${game.slug}/history`} prefetch={false} spinnerSize={12} className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all">
                                             History
-                                        </Link>
-                                        <Link href={`/results/${state.slug}/${game.slug}`} prefetch={false} className="bg-slate-50 hover:bg-[#0f172a] text-slate-600 hover:text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
-                                            Past Results <ChevronRight size={14} />
-                                        </Link>
+                                        </NavActionLink>
+                                        <NavActionLink href={`/results/${state.slug}/${game.slug}`} prefetch={false} spinnerSize={14} trailingIcon={<ChevronRight size={14} />} className="bg-slate-50 hover:bg-[#0f172a] text-slate-600 hover:text-white px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
+                                            Past Results
+                                        </NavActionLink>
                                     </div>
                                 </div>
                             </div>

@@ -38,12 +38,59 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Edge CDN Cache Shield for HTML pages (1m fresh + fast SWR for live results)
-        source: '/((?!api|_next|.*\\.(?:svg|png|ico|webp|jpg|jpeg|woff2)).*)',
+        // Prevent any browser or CDN caching on admin console, login, and auth routes
+        source: '/(admin|login)/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-cache, no-store, max-age=0, must-revalidate',
+          },
+        ],
+      },
+      {
+        source: '/(admin|login)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-cache, no-store, max-age=0, must-revalidate',
+          },
+        ],
+      },
+      {
+        // Edge CDN Cache Shield for anonymous public HTML pages only (skip RSC payloads, prefetches, auth/admin & session cookies)
+        source: '/((?!api|_next|admin|login|.*\\.(?:svg|png|ico|webp|jpg|jpeg|woff2)).*)',
+        missing: [
+          { type: 'header', key: 'rsc' },
+          { type: 'header', key: 'next-router-prefetch' },
+          { type: 'header', key: 'next-router-segment-prefetch' },
+          { type: 'query', key: '_rsc' },
+          { type: 'cookie', key: 'next-auth.session-token' },
+          { type: 'cookie', key: '__Secure-next-auth.session-token' },
+          { type: 'cookie', key: '__prerender_bypass' },
+        ],
         headers: [
           {
             key: 'Cache-Control',
             value: 'public, max-age=30, s-maxage=60, stale-while-revalidate=120',
+          },
+        ],
+      },
+      {
+        // Cache dynamic OpenGraph / Twitter chart images for 5m (overrides HTML catch-all cleanly)
+        source: '/:type(opengraph-image|twitter-image)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600',
+          },
+        ],
+      },
+      {
+        source: '/:path*/:type(opengraph-image|twitter-image)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600',
           },
         ],
       },

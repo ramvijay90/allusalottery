@@ -4,6 +4,7 @@ import './globals.css';
 import Link from 'next/link';
 import MobileMenu from '@/components/MobileMenu';
 import DeferredAdSense from '@/components/DeferredAdSense';
+import NavigationProgress from '@/components/NavigationProgress';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
 
@@ -75,6 +76,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>
       <body suppressHydrationWarning className={`${jakarta.className} bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
+        <NavigationProgress />
         <DeferredAdSense />
         {/* Header */}
         <header className="glass sticky top-0 z-50 border-b border-slate-200/50">

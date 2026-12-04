@@ -36,7 +36,8 @@ curl_setopt_array($ch, [
     CURLOPT_TIMEOUT => 55,
     CURLOPT_CONNECTTIMEOUT => 10,
     CURLOPT_SSL_VERIFYPEER => false,
-    CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    CURLOPT_USERAGENT => 'allusalottery-cron/1.0 (+https://allusalottery.com)',
+    CURLOPT_HTTPHEADER => ["Authorization: Bearer {$secret}"]
 ]);
 
 $response = curl_exec($ch);

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, CheckCircle2, Sparkles, ArrowRight, BarChart3, Clock, Wand2, Loader2, Layers } from 'lucide-react';
+import NavActionLink from '@/components/NavActionLink';
 
 interface SearchResultItem {
   name: string;
@@ -262,30 +263,37 @@ export default function SearchHubClient({
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100 text-[11px] font-black uppercase tracking-wider">
-                      <Link
+                      <NavActionLink
                         href={`/results/${item.stateSlug}/${item.slug}`}
-                        className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white hover:bg-slate-800 transition-colors"
+                        spinnerSize={12}
+                        className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
                       >
                         Results &amp; Payouts
-                      </Link>
-                      <Link
+                      </NavActionLink>
+                      <NavActionLink
                         href={`/results/${item.stateSlug}/${item.slug}/history`}
+                        spinnerSize={12}
+                        leadingIcon={<Clock size={12} />}
                         className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors inline-flex items-center gap-1"
                       >
-                        <Clock size={12} /> History
-                      </Link>
-                      <Link
+                        History
+                      </NavActionLink>
+                      <NavActionLink
                         href={`/results/${item.stateSlug}/${item.slug}/chart`}
+                        spinnerSize={12}
+                        leadingIcon={<BarChart3 size={12} />}
                         className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-200 transition-colors inline-flex items-center gap-1"
                       >
-                        <BarChart3 size={12} /> Chart
-                      </Link>
-                      <Link
+                        Chart
+                      </NavActionLink>
+                      <NavActionLink
                         href={`/results/${item.stateSlug}/${item.slug}/lucky-numbers`}
+                        spinnerSize={12}
+                        leadingIcon={<Wand2 size={12} />}
                         className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-200 transition-colors inline-flex items-center gap-1"
                       >
-                        <Wand2 size={12} /> Lucky
-                      </Link>
+                        Lucky
+                      </NavActionLink>
                     </div>
                   </div>
                 ))}
