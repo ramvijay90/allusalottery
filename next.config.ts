@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   compress: true, // Native equivalent of WP Rocket Enable Compression (GZIP/Brotli)
   experimental: {
     inlineCss: true, // Inline small Tailwind CSS directly to eliminate render-blocking stylesheet request
+    staleTimes: {
+      dynamic: 30, // Cache visited dynamic pages in Next.js client Router Cache for 30s so Browser Back is instant
+      static: 180,
+    },
   },
   images: {
     formats: ['image/avif', 'image/webp'],

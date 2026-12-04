@@ -4,6 +4,11 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
+function getWindowKey(): string {
+  const query = window.location.search.replace(/^\?/, '');
+  return `${window.location.pathname}?${query}`;
+}
+
 function NavigationProgressInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -13,13 +18,19 @@ function NavigationProgressInner() {
   const [showBadge, setShowBadge] = useState(false);
   const [progress, setProgress] = useState(0);
 
+  const currentKeyRef = useRef(currentKey);
   const navigatingRef = useRef(false);
+  const popRafRef = useRef<number | null>(null);
   const rampTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const badgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimers = useCallback(() => {
+    if (popRafRef.current !== null) {
+      cancelAnimationFrame(popRafRef.current);
+      popRafRef.current = null;
+    }
     if (rampTimerRef.current) {
       clearInterval(rampTimerRef.current);
       rampTimerRef.current = null;
@@ -39,9 +50,9 @@ function NavigationProgressInner() {
   }, []);
 
   const finishNavigation = useCallback(() => {
+    clearTimers();
     if (!navigatingRef.current) return;
     navigatingRef.current = false;
-    clearTimers();
     setShowBadge(false);
     setProgress(100);
     hideTimerRef.current = setTimeout(() => {
@@ -64,7 +75,7 @@ function NavigationProgressInner() {
       });
     }, 180);
 
-    // Avoid distracting flicker on ultra-fast cached clicks; show pill only when load takes >160ms
+    // Avoid distracting flicker on fast cached transitions; show pill only when load takes >160ms
     badgeTimerRef.current = setTimeout(() => {
       if (navigatingRef.current) {
         setShowBadge(true);
@@ -78,6 +89,7 @@ function NavigationProgressInner() {
   }, [clearTimers, finishNavigation]);
 
   useEffect(() => {
+    currentKeyRef.current = currentKey;
     finishNavigation();
   }, [currentKey, finishNavigation]);
 
@@ -126,7 +138,24 @@ function NavigationProgressInner() {
     };
 
     const handlePopState = () => {
-      startNavigation();
+      const targetKey = getWindowKey();
+      // Skip hash-only back navigation or routes Next.js already resolved synchronously
+      if (targetKey === currentKeyRef.current) {
+        finishNavigation();
+        return;
+      }
+
+      if (popRafRef.current !== null) {
+        cancelAnimationFrame(popRafRef.current);
+      }
+
+      // Wait one animation frame (~16ms): if Router Cache restores the page instantly, skip showing a stale bar
+      popRafRef.current = requestAnimationFrame(() => {
+        popRafRef.current = null;
+        if (currentKeyRef.current !== targetKey) {
+          startNavigation();
+        }
+      });
     };
 
     document.addEventListener('click', handleClick, true);
@@ -136,7 +165,7 @@ function NavigationProgressInner() {
       window.removeEventListener('popstate', handlePopState);
       clearTimers();
     };
-  }, [startNavigation, clearTimers]);
+  }, [startNavigation, finishNavigation, clearTimers]);
 
   if (!visible) return null;
 
