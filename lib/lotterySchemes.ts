@@ -15,7 +15,7 @@ export const SCHEME_DIRECTORY: SchemeGroupDefinition[] = [
     summary: 'Includes US Powerball ($20M–$1B+ Jackpot), Powerball Double Play ($10M Fixed Second Draw), Australia Powerball, NZ Powerball & South Africa PowerBall / Plus.',
     keywords: ['powerball', 'double play', 'powerball double play', 'power play', 'oz powerball', 'nz powerball', 'sa powerball', 'powerball plus'],
     matchRegex: /powerball|double[- ]play/i,
-    defaultHref: '/results/az/powerball',
+    defaultHref: '/results/ca/powerball',
     variantHints: [
       { label: 'Powerball (Main Draw)', badge: 'Mon / Wed / Sat' },
       { label: 'Powerball Double Play', badge: '$10M Second Draw' },

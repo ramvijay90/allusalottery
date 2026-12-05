@@ -4,6 +4,7 @@ import { ChevronLeft, BarChart3, Sparkles } from 'lucide-react';
 import { getStateLotteryDetails } from '@/lib/stateLotteryInfo';
 import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
 import { buildGameKeywords, getCountryKeywordBundle } from '@/lib/seoKeywords';
+import { shouldIndexGameSubtabs } from '@/lib/seoIndexing';
 import GameChartAnalytics from '@/components/GameChartAnalytics';
 import GameStatsSummary from '@/components/GameStatsSummary';
 import GameSubNav from '@/components/GameSubNav';
@@ -27,9 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const bundle = getCountryKeywordBundle(data.state.country, resolvedState, data.state.name);
 
     const title = `${data.state.name} ${data.game.name} Chart ${currentYear} | Hot, Cold & Overdue`;
-    const description = `Interactive ${currentYear} ${data.state.name} ${data.game.name} chart (${bundle.operatorShort}): monthly results gallery, weekly trends, hot/cold frequency & overdue pending numbers.`;
+    const rawDesc = `Official ${currentYear} ${data.state.name} ${data.game.name} chart (${bundle.operatorShort}): monthly draws, weekly trends & overdue pending numbers.`;
+    const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).trimEnd()}...` : rawDesc;
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/chart`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
+    const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
+    const lastDrawMs = data.game.lastDrawDate ? new Date(data.game.lastDrawDate).getTime() : 0;
+    const isActiveDraw = hasNumbers && lastDrawMs >= Date.now() - 60 * 24 * 60 * 60 * 1000;
+    const canIndex = isActiveDraw && shouldIndexGameSubtabs(resolvedState, resolvedGame);
 
     return {
         title,
@@ -37,8 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
         alternates: {
             canonical: canonicalUrl,
         },
-        // Keep /chart usable interactively while consolidating search indexing onto canonical Game Hub URL
-        robots: { index: false, follow: true },
+        // Index all unique state/country charts + primary canonical multi-state hubs; noindex secondary multi-state clones
+        robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
         keywords: buildGameKeywords({
             stateName: data.state.name,
             stateSlug: resolvedState,
@@ -112,6 +118,16 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
         }
     };
 
+    const imageSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'ImageObject',
+        'contentUrl': `https://allusalottery.com/results/${state.slug}/${game.slug}/opengraph-image`,
+        'url': `https://allusalottery.com/results/${state.slug}/${game.slug}/opengraph-image`,
+        'name': `${state.name} ${game.name} ${currentYear} Lottery Chart`,
+        'caption': `${state.name} ${game.name} ${currentYear} Visual Chart & Hot/Cold Trends`,
+        'description': `Downloadable ${state.name} ${game.name} ${currentYear} winning number chart with overdue pending digits.`
+    };
+
     const faqSchema = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -144,6 +160,10 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(imageSchema) }}
             />
             <script
                 type="application/ld+json"
@@ -207,6 +227,16 @@ export default async function GameChartPage({ params }: { params: Promise<{ stat
                     gameSlug={game.slug}
                     history={history}
                 />
+
+                {/* Distinct SEO Chart Methodology Guide */}
+                <section className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-3">
+                    <h2 className="text-xl md:text-2xl font-black text-[#0f172a] tracking-tight">
+                        How to Analyze {state.name} {game.name} {currentYear} Frequency &amp; Pending Charts
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                        Unlike raw draw logs on the <Link href={`/results/${state.slug}/${game.slug}/history`} className="text-amber-700 font-bold underline underline-offset-4">past history archive</Link>, this {state.name} {game.name} chart calculates rolling 10–100 draw heat maps, due ratios, odd/even balance splits, and weekday patterns to help players spot overdue numbers at a glance.
+                    </p>
+                </section>
 
                 {/* After Content Ad */}
                 <AfterContentAd />

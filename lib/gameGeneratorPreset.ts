@@ -82,8 +82,16 @@ export function buildGameGeneratorPreset(params: {
     mainBalls = 2; mainRange = [1, 26]; specialBalls = 2; specialRange = [1, 26]; specialName = 'White Balls'; matchedHubId = '2by2';
   } else if (/lotto-max|western-max|ontario-max|quebec-max/.test(gSlug)) {
     mainBalls = 7; mainRange = [1, 50]; matchedHubId = 'lotto-max';
-  } else if (/canada-lotto-6-49|lotto-649|ontario-49|western-649|atlantic-49|quebec-49/.test(gSlug)) {
+  } else if (/canada-lotto-6-49|lotto-649/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 49]; specialBalls = 1; specialRange = [1, 49]; specialName = 'Bonus'; matchedHubId = 'canada-649';
+  } else if (/ontario-49/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 49]; specialBalls = 1; specialRange = [1, 49]; specialName = 'Bonus'; matchedHubId = 'ontario-49';
+  } else if (/quebec-49/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'quebec-49';
+  } else if (/atlantic-49/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'atlantic-49';
+  } else if (/western-649/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'western-649';
   } else if (/bc-49/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'bc-49';
   } else if (/daily-grand/.test(gSlug)) {
@@ -94,14 +102,20 @@ export function buildGameGeneratorPreset(params: {
     mainBalls = 5; mainRange = [1, 50]; specialBalls = 2; specialRange = [1, 12]; specialName = 'Lucky Star'; matchedHubId = 'euro-millions';
   } else if (/eurojackpot|euro-jackpot/.test(gSlug)) {
     mainBalls = 5; mainRange = [1, 50]; specialBalls = 2; specialRange = [1, 12]; specialName = 'Euro Number'; matchedHubId = 'euro-jackpot';
+  } else if (/eurodreams/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 40]; specialBalls = 1; specialRange = [1, 5]; specialName = 'Dream Number'; matchedHubId = 'eu-eurodreams';
   } else if (/uk-lotto/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 59]; matchedHubId = 'lotto-uk-eur';
   } else if (/uk-49|49s/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 49]; specialBalls = 1; specialRange = [1, 49]; specialName = 'Booster'; matchedHubId = 'uk-49s';
   } else if (/thunderball/.test(gSlug)) {
     mainBalls = 5; mainRange = [1, 39]; specialBalls = 1; specialRange = [1, 14]; specialName = 'Thunderball'; matchedHubId = 'thunderball';
+  } else if (/set-for-life/.test(gSlug) && region === 'Australia') {
+    mainBalls = 7; mainRange = [1, 44]; matchedHubId = 'au-set-for-life';
   } else if (/set-for-life/.test(gSlug)) {
     mainBalls = 5; mainRange = [1, 47]; specialBalls = 1; specialRange = [1, 10]; specialName = 'Life Ball'; matchedHubId = 'set-life';
+  } else if (/daily-million/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 39]; matchedHubId = 'irish-daily-million';
   } else if (/irish-lotto/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 47]; specialBalls = 1; specialRange = [1, 47]; specialName = 'Bonus'; matchedHubId = 'irish-lotto';
   } else if (/superenalotto/.test(gSlug)) {
@@ -118,6 +132,8 @@ export function buildGameGeneratorPreset(params: {
     mainBalls = 6; mainRange = [1, 45]; matchedHubId = 'monday-wednesday-lotto';
   } else if (/nz-lotto/.test(gSlug)) {
     mainBalls = 6; mainRange = [1, 40]; specialBalls = 1; specialRange = [1, 40]; specialName = 'Bonus Ball'; matchedHubId = 'nz-lotto';
+  } else if (/nz-strike/.test(gSlug)) {
+    mainBalls = 4; mainRange = [1, 40]; matchedHubId = 'nz-strike';
   } else if (/nz-keno/.test(gSlug)) {
     mainBalls = 10; mainRange = [1, 80]; matchedHubId = 'nz-keno';
   } else if (/sa-lotto/.test(gSlug)) {
@@ -126,6 +142,54 @@ export function buildGameGeneratorPreset(params: {
     mainBalls = 5; mainRange = [1, 36]; matchedHubId = 'sa-daily-lotto';
   } else if (/ng-mega-jackpot/.test(gSlug)) {
     mainBalls = 5; mainRange = [1, 50]; specialBalls = 2; specialRange = [1, 12]; specialName = 'Power Numbers'; matchedHubId = 'ng-mega-jackpot';
+  } else if (/superlotto-plus/.test(gSlug)) {
+    mainBalls = 5; mainRange = [1, 47]; specialBalls = 1; specialRange = [1, 27]; specialName = 'Mega Ball'; matchedHubId = 'ca-superlotto-plus';
+  } else if (/lotto-texas/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 54]; matchedHubId = 'lotto-texas';
+  } else if (/texas-two-step/.test(gSlug)) {
+    mainBalls = 4; mainRange = [1, 35]; specialBalls = 1; specialRange = [1, 35]; specialName = 'Bonus Ball'; matchedHubId = 'texas-two-step';
+  } else if (/the-pick/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 44]; matchedHubId = 'az-the-pick';
+  } else if (/classic-lotto/.test(gSlug) && sSlug === 'oh') {
+    mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'ohio-classic-lotto';
+  } else if (/rolling-cash-5/.test(gSlug)) {
+    mainBalls = 5; mainRange = [1, 39]; matchedHubId = 'ohio-rolling-cash-5';
+  } else if (/lotto-47/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 47]; matchedHubId = 'michigan-lotto-47';
+  } else if (/match-6/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 49]; matchedHubId = 'pa-match-6';
+  } else if (/jersey-cash-5/.test(gSlug)) {
+    mainBalls = 5; mainRange = [1, 45]; matchedHubId = 'jersey-cash-5';
+  } else if (/take-5/.test(gSlug)) {
+    mainBalls = 5; mainRange = [1, 39]; matchedHubId = 'ny-take-5';
+  } else if (/gopher-5/.test(gSlug)) {
+    mainBalls = 5; mainRange = [1, 47]; matchedHubId = 'mn-gopher-5';
+  } else if (/colorado-lotto/.test(gSlug)) {
+    mainBalls = 6; mainRange = [1, 40]; matchedHubId = 'co-lotto-plus';
+  } else if (/megabucks/.test(gSlug) && sSlug === 'ma') {
+    mainBalls = 6; mainRange = [1, 44]; matchedHubId = 'ma-megabucks';
+  } else if (/fantasy-5/.test(gSlug)) {
+    const f5PoolByState: Record<string, { max: number; hub: string }> = {
+      ca: { max: 39, hub: 'ca-fantasy-5' },
+      fl: { max: 36, hub: 'florida-fantasy-5' },
+      az: { max: 41, hub: 'az-fantasy-5' },
+      mi: { max: 39, hub: 'michigan-fantasy-5' },
+      ga: { max: 42, hub: 'ga-fantasy-5' },
+    };
+    const f5 = f5PoolByState[sSlug];
+    mainBalls = 5; mainRange = [1, f5?.max || 39]; matchedHubId = f5?.hub || 'cash-5';
+  } else if (/^lotto$/.test(gSlug)) {
+    const lottoPoolByState: Record<string, { max: number; hub: string }> = {
+      fl: { max: 53, hub: 'florida-lotto' },
+      ny: { max: 59, hub: 'ny-lotto' },
+      il: { max: 50, hub: 'illinois-lotto' },
+    };
+    const lt = lottoPoolByState[sSlug];
+    mainBalls = 6; mainRange = [1, lt?.max || 50]; matchedHubId = lt?.hub;
+  } else if (/^cash-?5$/.test(gSlug)) {
+    mainBalls = 5;
+    mainRange = [1, sSlug === 'va' ? 45 : 43];
+    matchedHubId = sSlug === 'va' ? 'va-cash-5' : sSlug === 'nc' ? 'nc-cash-5' : 'cash-5';
   } else if (/pick-?2|daily-?2|numbers-?2/.test(gSlug)) {
     mainBalls = 2; mainRange = [0, 9]; matchedHubId = 'pick-2';
   } else if (/pick-?3|cash-?3|daily-?3|dc-3|play-?3|numbers/.test(gSlug)) {
@@ -135,7 +199,7 @@ export function buildGameGeneratorPreset(params: {
   } else if (/pick-?5|daily-?5|dc-5|play-?5/.test(gSlug)) {
     mainBalls = 5; mainRange = [0, 9]; matchedHubId = 'pick-5';
   } else if (/pick-?6/.test(gSlug)) {
-    mainBalls = 6; mainRange = [1, 46]; matchedHubId = 'pick-6';
+    mainBalls = 6; mainRange = [1, 46]; matchedHubId = sSlug === 'nj' ? 'nj-pick-6' : 'pick-6';
   } else if (/keno|banco/.test(gSlug)) {
     mainBalls = 20; mainRange = [1, 80]; matchedHubId = 'keno';
   } else {

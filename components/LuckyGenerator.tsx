@@ -794,6 +794,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <Link
                   key={tab.id}
                   href={tab.href}
+                  prefetch={false}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors border ${
                     isTabActive
                       ? 'bg-[#f59e0b] text-slate-950 border-amber-500 shadow-sm'
@@ -832,6 +833,7 @@ export default function LuckyGenerator({ initialCategoryId, presetCategory, game
                 <Link
                   key={cat.id}
                   href={`/lucky-number-generator/${cat.id}`}
+                  prefetch={false}
                   className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all inline-flex items-center gap-1.5 ${
                     isCurrent
                       ? 'bg-[#0f172a] text-[#f59e0b] shadow-md shadow-slate-900/10'

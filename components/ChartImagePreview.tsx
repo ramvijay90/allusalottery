@@ -8,6 +8,7 @@ interface ChartImagePreviewProps {
   imageSrc: string;
   altText: string;
   title: string;
+  caption?: string;
   downloadFileName?: string;
   priority?: boolean;
 }
@@ -16,6 +17,7 @@ export default function ChartImagePreview({
   imageSrc,
   altText,
   title,
+  caption,
   downloadFileName = 'lottery-chart-2026.png',
   priority = false,
 }: ChartImagePreviewProps) {
@@ -45,7 +47,7 @@ export default function ChartImagePreview({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center my-8 w-full max-w-4xl mx-auto">
+    <figure className="flex flex-col items-center justify-center my-8 w-full max-w-4xl mx-auto">
       {/* High-Impact Visual Image Card */}
       <div className="relative group overflow-hidden rounded-3xl shadow-2xl border border-slate-100 bg-[#0f172a] w-full aspect-[1200/630]">
         <Image
@@ -123,6 +125,9 @@ export default function ChartImagePreview({
           <span>{downloading ? 'Saving...' : 'Download'}</span>
         </button>
       </div>
-    </div>
+      <figcaption className="text-xs text-slate-500 mt-2.5 text-center font-medium">
+        {caption || `${altText} — Official 1200x630 Visual Result & Draw Chart`}
+      </figcaption>
+    </figure>
   );
 }

@@ -9,6 +9,7 @@ import MultiplexAd from '@/components/ads/MultiplexAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 import InFeedAd from '@/components/ads/InFeedAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
+import ChartImagePreview from '@/components/ChartImagePreview';
 import NavActionLink from '@/components/NavActionLink';
 
 function cleanJackpot(jackpotStr?: string): string {
@@ -112,44 +113,55 @@ const STATE_ABBREVIATIONS: { [key: string]: string } = {
 // Cache live results for 60 seconds (prevents process spikes under crawler traffic)
 export const revalidate = 60;
 
-export const metadata = {
-    title: 'Live Lottery Results Today & Tonight Winning Numbers 2026',
-    description: 'Track official live lottery results today and tonight\'s winning numbers from USA, Canada, Australia, UK, Europe, New Zealand, South Africa & Nigeria live.',
-    alternates: {
-        canonical: 'https://allusalottery.com/live-results',
-    },
-    keywords: [
-        'live lottery results',
-        'live lottery results today',
-        'tonight\'s winning numbers',
-        'latest winning numbers 2026',
-        'past winning numbers',
-        'numbers for the last 6 months',
-        'Powerball Mega Millions live results',
-        'Lotto Max Lotto 649 OLG WCLC Loto-Quebec',
-        'The Lott Oz Lotto Australia Powerball',
-        'EuroMillions UK Lotto Thunderball EuroJackpot',
-        'MyLotto NZ Powerball results',
-        'Ithuba SA PowerBall Daily Lotto Nigeria',
-        'real time lottery results',
-        'today lottery results',
-        'lottery live feed'
-    ],
-    openGraph: {
-        title: 'Live Lottery Results Today & Tonight Winning Numbers 2026',
-        description: 'Track incoming lottery draws live across USA, Canada, UK, Europe, Australia, NZ & Africa as they happen.',
-        url: 'https://allusalottery.com/live-results',
-        images: [{ url: '/live-results/opengraph-image', width: 1200, height: 630, alt: 'Live Lottery Results Today 2026' }],
-        type: 'website',
-        siteName: 'All USA Lottery',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Live Lottery Results Today & Tonight Winning Numbers 2026',
-        description: 'Track real-time lottery draws from USA, Canada & global lotteries live.',
-        images: ['/live-results/opengraph-image'],
-    }
-};
+export async function generateMetadata() {
+    const todayLabel = new Date().toLocaleDateString('en-US', {
+        timeZone: 'America/New_York',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+    const title = `Live Lottery Results Today (${todayLabel}) & Tonight's Winning Numbers`;
+    const description = `Official live lottery results (${todayLabel}) for Powerball, Mega Millions, US states, Canada Lotto Max, UK, Europe, Australia, NZ & Africa.`;
+
+    return {
+        title,
+        description,
+        alternates: {
+            canonical: 'https://allusalottery.com/live-results',
+        },
+        keywords: [
+            'live lottery results',
+            'live lottery results today',
+            'tonight\'s winning numbers',
+            'latest winning numbers 2026',
+            'past winning numbers',
+            'numbers for the last 6 months',
+            'Powerball Mega Millions live results',
+            'Lotto Max Lotto 649 OLG WCLC Loto-Quebec',
+            'The Lott Oz Lotto Australia Powerball',
+            'EuroMillions UK Lotto Thunderball EuroJackpot',
+            'MyLotto NZ Powerball results',
+            'Ithuba SA PowerBall Daily Lotto Nigeria',
+            'real time lottery results',
+            'today lottery results',
+            'lottery live feed'
+        ],
+        openGraph: {
+            title,
+            description,
+            url: 'https://allusalottery.com/live-results',
+            images: [{ url: '/live-results/opengraph-image', width: 1200, height: 630, alt: `Live Lottery Results Today (${todayLabel})` }],
+            type: 'website',
+            siteName: 'All USA Lottery',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: ['/live-results/opengraph-image'],
+        }
+    };
+}
 
 async function getLiveResults() {
     try {
@@ -183,6 +195,42 @@ async function getLiveResults() {
 export default async function LiveResultsPage() {
     const { games, stateMap } = await getLiveResults();
 
+    const latestDateIso = games[0]?.lastDrawDate ? new Date(games[0].lastDrawDate).toISOString() : new Date().toISOString();
+    const todayShort = new Date().toLocaleDateString('en-US', {
+        timeZone: 'America/New_York',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+
+    const newsArticleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        'headline': `Live Lottery Results Today (${todayShort}) & Winning Numbers Feed`,
+        'description': 'Real-time official winning numbers across USA, Canada, UK, Europe, Australia, New Zealand, South Africa, and Nigeria.',
+        'image': ['https://allusalottery.com/live-results/opengraph-image'],
+        'datePublished': latestDateIso,
+        'dateModified': latestDateIso,
+        'mainEntityOfPage': 'https://allusalottery.com/live-results',
+        'author': { '@type': 'Organization', 'name': 'All USA Lottery', 'url': 'https://allusalottery.com' },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'All USA Lottery',
+            'logo': { '@type': 'ImageObject', 'url': 'https://allusalottery.com/apple-icon.png' }
+        }
+    };
+
+    const imageSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'ImageObject',
+        'contentUrl': 'https://allusalottery.com/live-results/opengraph-image',
+        'url': 'https://allusalottery.com/live-results/opengraph-image',
+        'name': `Live Lottery Results Today (${todayShort})`,
+        'caption': 'Live Lottery Results & Winning Numbers Chart Card',
+        'width': 1200,
+        'height': 630
+    };
+
     const breadcrumbSchema = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -207,6 +255,14 @@ export default async function LiveResultsPage() {
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(imageSchema) }}
             />
             {/* Left Sidebar - Desktop Only */}
             <aside className="hidden lg:block w-72 sticky top-28 h-fit">
@@ -320,6 +376,17 @@ export default async function LiveResultsPage() {
                             <p className="text-xs text-slate-400">Waiting for first state drawings...</p>
                         </div>
                     )}
+                </div>
+
+                <div className="mt-10">
+                    <ChartImagePreview
+                        imageSrc="/live-results/opengraph-image"
+                        altText={`Live USA & Global Lottery Results Today (${todayShort}) Chart Card`}
+                        title={`Live Lottery Results (${todayShort})`}
+                        caption={`Live USA, Canada, UK, Europe & Global Lottery Winning Numbers (${todayShort})`}
+                        downloadFileName="live-lottery-results-2026.png"
+                        priority={false}
+                    />
                 </div>
 
                 <div className="mt-12">

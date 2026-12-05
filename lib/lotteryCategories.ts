@@ -216,6 +216,421 @@ export const CATEGORIES: LotteryCategory[] = [
       { question: 'What is Cash 5 range?', answer: 'Selects 5 numbers from 1 to 43 without duplicates, editable to your state pool limit.' }
     ]
   },
+  // --- TOP US STATE LOTTERIES ---
+  {
+    id: 'ca-superlotto-plus',
+    name: 'CA SuperLotto Plus',
+    country: 'California, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 47],
+    specialBalls: 1,
+    specialRange: [1, 27],
+    specialName: 'Mega Ball',
+    seoTitle: 'California SuperLotto Plus Lucky Numbers & Generator 2026',
+    seoDescription: 'Generate California SuperLotto Plus lucky numbers (5 balls 1-47 + Mega Ball 1-27) for Wednesday & Saturday CA Lottery draws.',
+    h1Title: 'California SuperLotto Plus Lucky Number Generator',
+    keywords: genKeywords('California SuperLotto Plus', ['superlotto plus quick pick', 'ca lottery number generator', '5 from 47 plus mega']),
+    faqs: [
+      { question: 'How many balls in California SuperLotto Plus?', answer: 'Pick 5 numbers from 1 to 47 plus 1 Mega number from 1 to 27.' }
+    ]
+  },
+  {
+    id: 'ca-fantasy-5',
+    name: 'CA Fantasy 5',
+    country: 'California, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 39],
+    seoTitle: 'California Fantasy 5 Lucky Numbers & 5/39 Generator 2026',
+    seoDescription: 'Generate daily California Fantasy 5 lucky numbers (5 balls from 1 to 39) with custom mix & exclude filters for CA Lottery.',
+    h1Title: 'California Fantasy 5 Lucky Number Generator',
+    keywords: genKeywords('California Fantasy 5', ['ca fantasy 5 quick pick', '5 lucky numbers from 1 to 39']),
+    faqs: [
+      { question: 'What is the California Fantasy 5 matrix?', answer: '5 unique numbers drawn daily from 1 through 39.' }
+    ]
+  },
+  {
+    id: 'florida-lotto',
+    name: 'Florida Lotto',
+    country: 'Florida, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 53],
+    seoTitle: 'Florida Lotto Lucky Numbers & 6/53 Quick Pick Generator 2026',
+    seoDescription: 'Generate Florida Lotto lucky numbers (6 balls from 1 to 53) for Wednesday & Saturday Florida Lottery jackpot draws.',
+    h1Title: 'Florida Lotto Lucky Number Generator',
+    keywords: genKeywords('Florida Lotto', ['fl lotto quick pick', '6 lucky numbers from 1 to 53', 'florida lottery generator']),
+    faqs: [
+      { question: 'How is Florida Lotto played?', answer: 'Choose 6 main numbers between 1 and 53 for Wednesday and Saturday draws.' }
+    ]
+  },
+  {
+    id: 'florida-fantasy-5',
+    name: 'Florida Fantasy 5',
+    country: 'Florida, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 36],
+    seoTitle: 'Florida Fantasy 5 Lucky Numbers & 5/36 Generator 2026',
+    seoDescription: 'Generate Midday & Evening Florida Fantasy 5 lucky numbers (5 balls from 1 to 36) with odd/even balance.',
+    h1Title: 'Florida Fantasy 5 Lucky Number Generator',
+    keywords: genKeywords('Florida Fantasy 5', ['fl fantasy 5 quick pick', '5 lucky numbers from 1 to 36']),
+    faqs: [
+      { question: 'What is Florida Fantasy 5 range?', answer: 'Selects 5 numbers from 1 to 36 for both Midday and Evening draws.' }
+    ]
+  },
+  {
+    id: 'lotto-texas',
+    name: 'Lotto Texas',
+    country: 'Texas, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 54],
+    seoTitle: 'Lotto Texas Lucky Numbers & 6/54 Quick Pick Generator 2026',
+    seoDescription: 'Generate Lotto Texas lucky numbers (6 balls from 1 to 54) for Monday, Wednesday & Saturday Texas Lottery draws.',
+    h1Title: 'Lotto Texas Lucky Number Generator',
+    keywords: genKeywords('Lotto Texas', ['texas lottery number picker', '6 lucky numbers from 1 to 54']),
+    faqs: [
+      { question: 'What is the Lotto Texas ball pool?', answer: 'Players choose 6 distinct numbers from 1 to 54.' }
+    ]
+  },
+  {
+    id: 'texas-two-step',
+    name: 'Texas Two Step',
+    country: 'Texas, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 4,
+    mainRange: [1, 35],
+    specialBalls: 1,
+    specialRange: [1, 35],
+    specialName: 'Bonus Ball',
+    seoTitle: 'Texas Two Step Lucky Numbers & Bonus Ball Generator 2026',
+    seoDescription: 'Generate Texas Two Step lucky numbers (4 balls 1-35 + 1 Bonus Ball 1-35) for Monday & Thursday TX Lottery draws.',
+    h1Title: 'Texas Two Step Lucky Number Generator',
+    keywords: genKeywords('Texas Two Step', ['tx two step quick pick', '4 from 35 plus bonus']),
+    faqs: [
+      { question: 'How does Texas Two Step work?', answer: 'Pick 4 numbers from 1 to 35 and 1 Bonus Ball from 1 to 35.' }
+    ]
+  },
+  {
+    id: 'ny-lotto',
+    name: 'New York Lotto',
+    country: 'New York, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 59],
+    seoTitle: 'New York Lotto Lucky Numbers & 6/59 Quick Pick Generator 2026',
+    seoDescription: 'Generate NY Lotto lucky numbers (6 balls from 1 to 59) for Wednesday & Saturday New York Lottery draws.',
+    h1Title: 'New York Lotto Lucky Number Generator',
+    keywords: genKeywords('New York Lotto', ['ny lotto quick pick', '6 lucky numbers from 1 to 59']),
+    faqs: [
+      { question: 'How is New York Lotto drawn?', answer: '6 main numbers plus a Bonus ball are drawn from 1 to 59.' }
+    ]
+  },
+  {
+    id: 'ny-take-5',
+    name: 'New York Take 5',
+    country: 'New York, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 39],
+    seoTitle: 'NY Take 5 Lucky Numbers & 5/39 Quick Pick Generator 2026',
+    seoDescription: 'Generate New York Take 5 Midday & Evening lucky numbers (5 balls from 1 to 39) with balanced sum filters.',
+    h1Title: 'New York Take 5 Lucky Number Generator',
+    keywords: genKeywords('NY Take 5', ['take 5 quick pick', 'new york take 5 generator', '5 from 39 ny lottery']),
+    faqs: [
+      { question: 'What is NY Take 5 format?', answer: '5 winning numbers are chosen from 1 to 39 twice daily.' }
+    ]
+  },
+  {
+    id: 'az-the-pick',
+    name: 'AZ The Pick',
+    country: 'Arizona, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 44],
+    seoTitle: 'Arizona The Pick Lucky Numbers & 6/44 Generator 2026',
+    seoDescription: 'Generate Arizona Lottery The Pick lucky numbers (6 balls from 1 to 44) for Mon, Wed & Sat draws.',
+    h1Title: 'Arizona The Pick Lucky Number Generator',
+    keywords: genKeywords('Arizona The Pick', ['az the pick quick pick', '6 lucky numbers from 1 to 44']),
+    faqs: [
+      { question: 'How is Arizona The Pick played?', answer: 'Pick 6 numbers from 1 through 44 every Monday, Wednesday, and Saturday.' }
+    ]
+  },
+  {
+    id: 'az-fantasy-5',
+    name: 'AZ Fantasy 5',
+    country: 'Arizona, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 41],
+    seoTitle: 'Arizona Fantasy 5 Lucky Numbers & 5/41 Generator 2026',
+    seoDescription: 'Generate Arizona Fantasy 5 lucky numbers (5 balls from 1 to 41) for nightly AZ Lottery draws.',
+    h1Title: 'Arizona Fantasy 5 Lucky Number Generator',
+    keywords: genKeywords('Arizona Fantasy 5', ['az fantasy 5 quick pick', '5 from 41 arizona']),
+    faqs: [
+      { question: 'What is Arizona Fantasy 5 range?', answer: '5 unique numbers drawn nightly from 1 to 41.' }
+    ]
+  },
+  {
+    id: 'ohio-classic-lotto',
+    name: 'Ohio Classic Lotto',
+    country: 'Ohio, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    seoTitle: 'Ohio Classic Lotto Lucky Numbers & 6/49 Generator 2026',
+    seoDescription: 'Generate Ohio Classic Lotto lucky numbers (6 balls from 1 to 49) for Mon, Wed & Sat Ohio Lottery draws.',
+    h1Title: 'Ohio Classic Lotto Lucky Number Generator',
+    keywords: genKeywords('Ohio Classic Lotto', ['ohio lotto quick pick', '6 lucky numbers from 1 to 49']),
+    faqs: [
+      { question: 'How does Ohio Classic Lotto work?', answer: 'Select 6 numbers from 1 to 49 for Monday, Wednesday & Saturday jackpots.' }
+    ]
+  },
+  {
+    id: 'ohio-rolling-cash-5',
+    name: 'Ohio Rolling Cash 5',
+    country: 'Ohio, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 39],
+    seoTitle: 'Ohio Rolling Cash 5 Lucky Numbers & 5/39 Generator 2026',
+    seoDescription: 'Generate daily Ohio Rolling Cash 5 combinations (5 balls from 1 to 39) with custom mix controls.',
+    h1Title: 'Ohio Rolling Cash 5 Lucky Number Generator',
+    keywords: genKeywords('Rolling Cash 5', ['ohio rolling cash 5 quick pick', '5 from 39 ohio']),
+    faqs: [
+      { question: 'What is Rolling Cash 5 range?', answer: '5 numbers from 1 to 39 drawn every evening in Ohio.' }
+    ]
+  },
+  {
+    id: 'michigan-lotto-47',
+    name: 'Michigan Lotto 47',
+    country: 'Michigan, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 47],
+    seoTitle: 'Michigan Lotto 47 Lucky Numbers & 6/47 Generator 2026',
+    seoDescription: 'Generate Michigan Lotto 47 lucky numbers (6 balls from 1 to 47) for Wednesday & Saturday MI Lottery draws.',
+    h1Title: 'Michigan Lotto 47 Lucky Number Generator',
+    keywords: genKeywords('Michigan Lotto 47', ['mi lotto 47 quick pick', '6 lucky numbers from 1 to 47']),
+    faqs: [
+      { question: 'How many balls in Michigan Lotto 47?', answer: '6 numbers from 1 to 47 are drawn every Wednesday and Saturday.' }
+    ]
+  },
+  {
+    id: 'michigan-fantasy-5',
+    name: 'MI Fantasy 5',
+    country: 'Michigan, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 39],
+    seoTitle: 'Michigan Fantasy 5 Lucky Numbers & 5/39 Generator 2026',
+    seoDescription: 'Generate nightly Michigan Fantasy 5 lucky numbers (5 balls from 1 to 39) for MI Lottery draws.',
+    h1Title: 'Michigan Fantasy 5 Lucky Number Generator',
+    keywords: genKeywords('Michigan Fantasy 5', ['mi fantasy 5 quick pick', '5/39 michigan']),
+    faqs: [
+      { question: 'What is Michigan Fantasy 5 format?', answer: 'Selects 5 numbers from 1 to 39 drawn nightly.' }
+    ]
+  },
+  {
+    id: 'pa-match-6',
+    name: 'PA Match 6',
+    country: 'Pennsylvania, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    seoTitle: 'Pennsylvania Match 6 Lucky Numbers & 6/49 Generator 2026',
+    seoDescription: 'Generate Pennsylvania Match 6 Lotto lucky numbers (6 balls from 1 to 49) for PA Lottery draws.',
+    h1Title: 'Pennsylvania Match 6 Lucky Number Generator',
+    keywords: genKeywords('PA Match 6', ['pennsylvania match 6 quick pick', '6/49 pa lotto']),
+    faqs: [
+      { question: 'How does PA Match 6 work?', answer: 'Pick 6 numbers from 1 to 49; each play gives you 3 lines.' }
+    ]
+  },
+  {
+    id: 'nj-pick-6',
+    name: 'NJ Pick-6',
+    country: 'New Jersey, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 46],
+    seoTitle: 'New Jersey Pick-6 Lucky Numbers & 6/46 Generator 2026',
+    seoDescription: 'Generate New Jersey Pick-6 Lotto lucky numbers (6 balls from 1 to 46) for Monday & Thursday NJ Lottery draws.',
+    h1Title: 'New Jersey Pick-6 Lucky Number Generator',
+    keywords: genKeywords('NJ Pick 6', ['new jersey pick 6 quick pick', '6/46 nj lotto']),
+    faqs: [
+      { question: 'What is the NJ Pick-6 matrix?', answer: '6 main numbers from 1 to 46 drawn twice weekly.' }
+    ]
+  },
+  {
+    id: 'jersey-cash-5',
+    name: 'Jersey Cash 5',
+    country: 'New Jersey, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 45],
+    seoTitle: 'Jersey Cash 5 Lucky Numbers & 5/45 Generator 2026',
+    seoDescription: 'Generate nightly New Jersey Jersey Cash 5 combinations (5 balls from 1 to 45) with instant wheel filters.',
+    h1Title: 'Jersey Cash 5 Lucky Number Generator',
+    keywords: genKeywords('Jersey Cash 5', ['nj cash 5 quick pick', '5/45 jersey cash 5']),
+    faqs: [
+      { question: 'How many balls in Jersey Cash 5?', answer: '5 numbers drawn every night from 1 to 45.' }
+    ]
+  },
+  {
+    id: 'illinois-lotto',
+    name: 'Illinois Lotto',
+    country: 'Illinois, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 50],
+    seoTitle: 'Illinois Lotto Lucky Numbers & 6/50 Generator 2026',
+    seoDescription: 'Generate Illinois Lotto lucky numbers (6 balls from 1 to 50) for Mon, Thu & Sat IL Lottery draws.',
+    h1Title: 'Illinois Lotto Lucky Number Generator',
+    keywords: genKeywords('Illinois Lotto', ['il lotto quick pick', '6/50 illinois lottery']),
+    faqs: [
+      { question: 'What is Illinois Lotto range?', answer: 'Choose 6 distinct numbers from 1 to 50.' }
+    ]
+  },
+  {
+    id: 'ga-fantasy-5',
+    name: 'Georgia Fantasy 5',
+    country: 'Georgia, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 42],
+    seoTitle: 'Georgia Fantasy 5 Lucky Numbers & 5/42 Generator 2026',
+    seoDescription: 'Generate nightly Georgia Fantasy 5 lucky numbers (5 balls from 1 to 42) for GA Lottery draws.',
+    h1Title: 'Georgia Fantasy 5 Lucky Number Generator',
+    keywords: genKeywords('Georgia Fantasy 5', ['ga fantasy 5 quick pick', '5/42 georgia lottery']),
+    faqs: [
+      { question: 'How is Georgia Fantasy 5 played?', answer: '5 main numbers from 1 to 42 drawn nightly.' }
+    ]
+  },
+  {
+    id: 'va-cash-5',
+    name: 'Virginia Cash 5',
+    country: 'Virginia, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 45],
+    seoTitle: 'Virginia Cash 5 Lucky Numbers & 5/45 Generator 2026',
+    seoDescription: 'Generate Virginia Lottery Cash 5 with EZ Match lucky numbers (5 balls from 1 to 45) daily.',
+    h1Title: 'Virginia Cash 5 Lucky Number Generator',
+    keywords: genKeywords('Virginia Cash 5', ['va cash 5 quick pick', '5/45 virginia']),
+    faqs: [
+      { question: 'What is Virginia Cash 5 format?', answer: 'Selects 5 numbers from 1 to 45 every night.' }
+    ]
+  },
+  {
+    id: 'nc-cash-5',
+    name: 'NC Cash 5',
+    country: 'North Carolina, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 43],
+    seoTitle: 'NC Cash 5 Lucky Numbers & 5/43 Generator 2026',
+    seoDescription: 'Generate North Carolina Education Lottery Cash 5 numbers (5 balls from 1 to 43) every night.',
+    h1Title: 'NC Cash 5 Lucky Number Generator',
+    keywords: genKeywords('NC Cash 5', ['north carolina cash 5 quick pick', '5/43 nc lottery']),
+    faqs: [
+      { question: 'How is NC Cash 5 played?', answer: 'Pick 5 numbers from 1 through 43 for nightly NC draws.' }
+    ]
+  },
+  {
+    id: 'ma-megabucks',
+    name: 'Mass Megabucks',
+    country: 'Massachusetts, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 44],
+    seoTitle: 'Massachusetts Megabucks Lucky Numbers & 6/44 Generator 2026',
+    seoDescription: 'Generate Massachusetts Megabucks Doubler lucky numbers (6 balls from 1 to 44) for Mon, Wed & Sat MA draws.',
+    h1Title: 'Massachusetts Megabucks Lucky Number Generator',
+    keywords: genKeywords('Mass Megabucks', ['ma megabucks quick pick', '6/44 mass lottery']),
+    faqs: [
+      { question: 'What is Mass Megabucks format?', answer: 'Choose 6 balls from 1 to 44.' }
+    ]
+  },
+  {
+    id: 'co-lotto-plus',
+    name: 'Colorado Lotto+',
+    country: 'Colorado, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 40],
+    seoTitle: 'Colorado Lotto+ Lucky Numbers & 6/40 Generator 2026',
+    seoDescription: 'Generate Colorado Lotto Plus lucky numbers (6 balls from 1 to 40) for Mon, Wed & Sat CO Lottery draws.',
+    h1Title: 'Colorado Lotto+ Lucky Number Generator',
+    keywords: genKeywords('Colorado Lotto', ['co lotto plus quick pick', '6/40 colorado']),
+    faqs: [
+      { question: 'What is Colorado Lotto+ format?', answer: 'Pick 6 numbers from 1 to 40.' }
+    ]
+  },
+  {
+    id: 'mn-gopher-5',
+    name: 'MN Gopher 5',
+    country: 'Minnesota, USA',
+    region: 'USA',
+    flag: '🇺🇸',
+    mode: 'standard',
+    mainBalls: 5,
+    mainRange: [1, 47],
+    seoTitle: 'Minnesota Gopher 5 Lucky Numbers & 5/47 Generator 2026',
+    seoDescription: 'Generate Minnesota Lottery Gopher 5 lucky numbers (5 balls from 1 to 47) for Mon, Wed & Fri draws.',
+    h1Title: 'Minnesota Gopher 5 Lucky Number Generator',
+    keywords: genKeywords('Gopher 5', ['minnesota gopher 5 quick pick', '5/47 mn lottery']),
+    faqs: [
+      { question: 'When is MN Gopher 5 drawn?', answer: 'Draws 5 numbers from 1 to 47 every Monday, Wednesday, and Friday.' }
+    ]
+  },
 
   // --- CANADA LOTTERIES ---
   {
@@ -307,6 +722,77 @@ export const CATEGORIES: LotteryCategory[] = [
     keywords: genKeywords('Lottario', ['olg lottario quick pick', '6 lucky numbers from 1 to 45']),
     faqs: [
       { question: 'How many balls in Lottario?', answer: 'Choose 6 numbers from 1 to 45 on every Saturday night OLG ticket.' }
+    ]
+  },
+  {
+    id: 'ontario-49',
+    name: 'Ontario 49',
+    country: 'Canada (OLG)',
+    region: 'Canada',
+    flag: '🇨🇦',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    specialBalls: 1,
+    specialRange: [1, 49],
+    specialName: 'Bonus',
+    seoTitle: 'Ontario 49 Lucky Numbers & OLG 6/49 Generator 2026',
+    seoDescription: 'Generate OLG Ontario 49 lucky numbers (6 balls from 1 to 49) for Wednesday & Saturday draws.',
+    h1Title: 'Ontario 49 Lucky Number Generator',
+    keywords: genKeywords('Ontario 49', ['olg ontario 49 quick pick', '6/49 ontario lottery']),
+    faqs: [
+      { question: 'How does Ontario 49 work?', answer: 'Pick 6 numbers from 1 to 49 exclusively for Ontario Wednesday & Saturday draws.' }
+    ]
+  },
+  {
+    id: 'quebec-49',
+    name: 'Québec 49',
+    country: 'Canada (Loto-Québec)',
+    region: 'Canada',
+    flag: '🇨🇦',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    seoTitle: 'Québec 49 Lucky Numbers & Loto-Québec Generator 2026',
+    seoDescription: 'Generate Loto-Québec Québec 49 winning combinations (6 balls from 1 to 49) for Wednesday & Saturday draws.',
+    h1Title: 'Québec 49 Lucky Number Generator',
+    keywords: genKeywords('Quebec 49', ['loto quebec 49 quick pick', 'generateur quebec 49']),
+    faqs: [
+      { question: 'What is Québec 49 format?', answer: '6 numbers from 1 to 49 plus Bonus ball for $2M+ fixed jackpot.' }
+    ]
+  },
+  {
+    id: 'atlantic-49',
+    name: 'Atlantic 49',
+    country: 'Canada (ALC)',
+    region: 'Canada',
+    flag: '🇨🇦',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    seoTitle: 'Atlantic 49 Lucky Numbers & ALC Quick Pick Generator 2026',
+    seoDescription: 'Generate Atlantic Lottery (ALC) Atlantic 49 lucky numbers (6 balls from 1 to 49) every Wednesday & Saturday.',
+    h1Title: 'Atlantic 49 Lucky Number Generator',
+    keywords: genKeywords('Atlantic 49', ['alc atlantic 49 quick pick', '6/49 atlantic canada']),
+    faqs: [
+      { question: 'How does Atlantic 49 work?', answer: 'Pick 6 numbers from 1 to 49 across Atlantic Canada provinces.' }
+    ]
+  },
+  {
+    id: 'western-649',
+    name: 'Western 649',
+    country: 'Canada (WCLC)',
+    region: 'Canada',
+    flag: '🇨🇦',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 49],
+    seoTitle: 'Western 649 Lucky Numbers & WCLC Generator 2026',
+    seoDescription: 'Generate WCLC Western 649 lucky numbers (6 balls from 1 to 49) for Alberta, Saskatchewan & Manitoba draws.',
+    h1Title: 'Western 649 Lucky Number Generator',
+    keywords: genKeywords('Western 649', ['wclc western 649 quick pick', '6/49 western canada']),
+    faqs: [
+      { question: 'What is Western 649 format?', answer: '6 main numbers from 1 to 49 for WCLC Wednesday & Saturday draws.' }
     ]
   },
 
@@ -505,6 +991,43 @@ export const CATEGORIES: LotteryCategory[] = [
       { question: 'How is La Primitiva structured?', answer: '6 balls from 1 to 49 plus 1 Reintegro digit from 0 to 9.' }
     ]
   },
+  {
+    id: 'irish-daily-million',
+    name: 'Irish Daily Million',
+    country: 'Ireland',
+    region: 'Europe',
+    flag: '🇮🇪',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 39],
+    seoTitle: 'Irish Daily Million Lucky Numbers & 6/39 Generator 2026',
+    seoDescription: 'Generate Ireland National Lottery Daily Million numbers (6 balls from 1 to 39) for 2PM & 9PM draws.',
+    h1Title: 'Irish Daily Million Lucky Number Generator',
+    keywords: genKeywords('Daily Million', ['irish daily million quick pick', '6/39 ireland lotto']),
+    faqs: [
+      { question: 'How does Daily Million work?', answer: 'Draws 6 balls from 1 to 39 twice daily in Ireland.' }
+    ]
+  },
+  {
+    id: 'eu-eurodreams',
+    name: 'EuroDreams',
+    country: 'Europe',
+    region: 'Europe',
+    flag: '🇪🇺',
+    mode: 'standard',
+    mainBalls: 6,
+    mainRange: [1, 40],
+    specialBalls: 1,
+    specialRange: [1, 5],
+    specialName: 'Dream Number',
+    seoTitle: 'EuroDreams Lucky Numbers & Dream Number Generator 2026',
+    seoDescription: 'Generate European EuroDreams lucky numbers (6 balls 1-40 + 1 Dream Number 1-5) for Mon & Thu draws.',
+    h1Title: 'EuroDreams Lucky Number Generator',
+    keywords: genKeywords('EuroDreams', ['eurodreams quick pick', 'dream number picker']),
+    faqs: [
+      { question: 'What is the EuroDreams format?', answer: 'Pick 6 numbers from 1 to 40 plus 1 Dream Number from 1 to 5.' }
+    ]
+  },
 
   // --- AUSTRALIA LOTTERIES ---
   {
@@ -578,6 +1101,23 @@ export const CATEGORIES: LotteryCategory[] = [
       { question: 'How does Weekday Windfall work?', answer: 'Picks 6 numbers from 1 to 45 drawn every Monday, Wednesday, and Friday.' }
     ]
   },
+  {
+    id: 'au-set-for-life',
+    name: 'AU Set for Life',
+    country: 'Australia',
+    region: 'Australia',
+    flag: '🇦🇺',
+    mode: 'standard',
+    mainBalls: 7,
+    mainRange: [1, 44],
+    seoTitle: 'Australia Set for Life Lucky Numbers & 7/44 Generator 2026',
+    seoDescription: 'Generate Australian The Lott Set for Life lucky numbers (7 balls from 1 to 44) for nightly draws.',
+    h1Title: 'Australia Set for Life Lucky Number Generator',
+    keywords: genKeywords('Australia Set for Life', ['set for life au quick pick', '7/44 the lott generator']),
+    faqs: [
+      { question: 'How is Australian Set for Life played?', answer: 'Choose 7 numbers from 1 to 44 every night across Australia.' }
+    ]
+  },
 
   // --- NEW ZEALAND LOTTERIES ---
   {
@@ -615,6 +1155,21 @@ export const CATEGORIES: LotteryCategory[] = [
     h1Title: 'New Zealand Powerball Lucky Number Generator',
     keywords: genKeywords('NZ Powerball', ['lotto nz powerball quick pick', 'mylotto powerball generator']),
     faqs: [{ question: 'What is the NZ Powerball format?', answer: 'Picks 6 Lotto balls from 1 to 40 plus 1 Powerball from 1 to 10.' }]
+  },
+  {
+    id: 'nz-strike',
+    name: 'NZ Strike 4',
+    country: 'New Zealand',
+    region: 'New Zealand',
+    flag: '🇳🇿',
+    mode: 'standard',
+    mainBalls: 4,
+    mainRange: [1, 40],
+    seoTitle: 'NZ Strike 4 Lucky Numbers & Quick Pick Generator 2026',
+    seoDescription: 'Generate New Zealand Strike 4 numbers (4 balls from 1 to 40 in draw order) for Wednesday & Saturday MyLotto draws.',
+    h1Title: 'NZ Strike 4 Lucky Number Generator',
+    keywords: genKeywords('NZ Strike', ['nz strike 4 quick pick', 'mylotto strike generator']),
+    faqs: [{ question: 'How is NZ Strike played?', answer: 'Match the first 4 Lotto balls (1-40) drawn in exact order.' }]
   },
   {
     id: 'nz-keno',
@@ -1175,6 +1730,25 @@ export const CATEGORIES: LotteryCategory[] = [
     h1Title: 'Create Your Own Custom Lottery Generator',
     keywords: genKeywords('Custom Lottery', ['create your own lottery', 'custom quick pick generator', 'custom lottery simulator']),
     faqs: [{ question: 'Can I simulate any world lottery?', answer: 'Yes, configure any main ball count, pool maximum, bonus ball rules, and personal number filters.' }]
+  },
+  {
+    id: 'quick-pick',
+    name: 'Quick Pick',
+    country: 'Global',
+    region: 'Global',
+    flag: '⚡',
+    mode: 'standard',
+    toolGroup: 'tool',
+    mainBalls: 5,
+    mainRange: [1, 69],
+    specialBalls: 1,
+    specialRange: [1, 26],
+    specialName: 'Bonus Ball',
+    seoTitle: 'Lottery Quick Pick Generator 2026 | Random Lucky Numbers',
+    seoDescription: 'Instant Lottery Quick Pick Generator 2026. Generate true cryptographic quick picks for Powerball, Mega Millions, Pick 3/4 & state lotteries.',
+    h1Title: 'Instant Lottery Quick Pick Generator',
+    keywords: genKeywords('Quick Pick', ['quick pick lottery generator', 'random quick pick numbers', 'instant lottery picker']),
+    faqs: [{ question: 'Is Quick Pick truly random?', answer: 'Yes, it uses balanced randomization matching official Quick Pick terminal odds.' }]
   }
 ];
 

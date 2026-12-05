@@ -174,19 +174,25 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const stateName = data.state.name;
     const country = data.state.country || 'US';
     const bundle = getCountryKeywordBundle(country, resolved, stateName);
-    const activeGames = (data.games || []).filter((g: any) => Array.isArray(g.numbers) && g.numbers.length > 0);
+    const activeCutoffMs = Date.now() - 60 * 24 * 60 * 60 * 1000;
+    const activeGames = (data.games || []).filter((g: any) => {
+        const hasNums = Array.isArray(g.numbers) && g.numbers.length > 0;
+        const lastMs = g.lastDrawDate ? new Date(g.lastDrawDate).getTime() : 0;
+        return hasNums && lastMs >= activeCutoffMs;
+    });
     const activeGamesCount = activeGames.length;
     const topSnippets = activeGames
-        .slice(0, 3)
-        .map((g: any) => `${g.name} (${formatDrawSummaryLine({ date: g.lastDrawDate, numbers: g.numbers, powerBall: g.powerBall }) || g.numbers.join('-')})`)
-        .join(' • ');
+        .slice(0, 2)
+        .map((g: any) => `${g.name}: ${g.numbers.slice(0, 6).join('-')}${g.powerBall ? ` (${g.powerBall})` : ''}`)
+        .join(' | ');
 
     const showOperatorSuffix =
         bundle.operatorShort.toLowerCase().trim() !== `${stateName.toLowerCase()} lottery`;
     const title = showOperatorSuffix
         ? `${stateName} Lottery Winning Numbers & Results (${currentYear}) | ${bundle.operatorShort}`
         : `${stateName} Lottery Winning Numbers & Results (${currentYear})`;
-    const description = `${stateName} lottery results & past winning numbers (${bundle.operatorName}). ${topSnippets ? `Latest: ${topSnippets}. ` : ''}Check ${currentYear} charts & jackpots.`;
+    const rawDesc = `${stateName} lottery winning numbers (${bundle.operatorShort}). ${topSnippets ? `${topSnippets}. ` : ''}${currentYear} charts & jackpots.`;
+    const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).trimEnd()}...` : rawDesc;
     const canonicalUrl = `https://allusalottery.com/results/${resolved}`;
     const ogImageUrl = `https://allusalottery.com/results/${resolved}/opengraph-image`;
 

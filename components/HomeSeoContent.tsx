@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Download, Flame, HelpCircle, ShieldCheck, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import { FEATURED_GAME_LINKS } from '@/lib/seoIndexing';
 
 export default function HomeSeoContent() {
   const schedule = [
@@ -12,17 +13,12 @@ export default function HomeSeoContent() {
     { day: 'Sunday', games: ['Cash4Life', 'SA Daily Lotto', 'Daily US Pick 3/4, OLG, WCLC & Keno'], time: 'Daily Draws', prize: 'Daily Top Prizes' },
   ];
 
-  const popularCharts = [
-    { name: 'Powerball Chart 2026', href: '/results/ca/powerball/chart', flag: '🇺🇸', sub: 'USA Multi-State' },
-    { name: 'Mega Millions Chart', href: '/results/ca/mega-millions/chart', flag: '🇺🇸', sub: 'USA Multi-State' },
-    { name: 'Canada Lotto Max Chart', href: '/results/on/lotto-max/chart', flag: '🇨🇦', sub: 'National Canada' },
-    { name: 'AU Powerball Chart', href: '/results/au-nsw/powerball-australia/chart', flag: '🇦🇺', sub: 'Australia' },
-    { name: 'UK Lotto Chart', href: '/results/uk/uk-lotto/chart', flag: '🇬🇧', sub: 'United Kingdom' },
-    { name: 'EuroMillions Chart', href: '/results/eu/euromillions/chart', flag: '🇪🇺', sub: 'Pan-Europe' },
-    { name: 'NZ Powerball Chart', href: '/results/nz/nz-powerball/chart', flag: '🇳🇿', sub: 'New Zealand' },
-    { name: 'SA PowerBall Chart', href: '/results/za/sa-powerball/chart', flag: '🇿🇦', sub: 'South Africa' },
-    { name: 'Nigeria Mega Jackpot', href: '/results/ng/ng-mega-jackpot/chart', flag: '🇳🇬', sub: 'Nigeria' },
-  ];
+  const popularCharts = FEATURED_GAME_LINKS.map((item) => ({
+    name: `${item.name} Chart 2026`,
+    href: item.chartHref,
+    flag: item.flag,
+    sub: item.sub,
+  }));
 
   const topStates = [
     { name: 'California Results', href: '/results/ca', code: 'CA' },
@@ -251,13 +247,36 @@ export default function HomeSeoContent() {
           </div>
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
             <span className="text-xs text-slate-500 font-bold">Need a balanced set of numbers for tonight&apos;s draw?</span>
-            <Link
-              href="/lucky-number-generator"
-              prefetch={false}
-              className="px-4 py-2 rounded-xl bg-[#0f172a] text-white hover:bg-slate-800 text-xs font-black uppercase tracking-wider transition-all"
-            >
-              Generate Lucky Numbers →
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/lucky-number-generator"
+                prefetch={false}
+                className="px-4 py-2 rounded-xl bg-[#0f172a] text-white hover:bg-slate-800 text-xs font-black uppercase tracking-wider transition-all"
+              >
+                Generate Lucky Numbers →
+              </Link>
+              <Link
+                href="/lucky-number-generator/numerology"
+                prefetch={false}
+                className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-all"
+              >
+                Numerology
+              </Link>
+              <Link
+                href="/lucky-number-generator/horoscope"
+                prefetch={false}
+                className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-all"
+              >
+                Horoscope Zodiac
+              </Link>
+              <Link
+                href="/schedule"
+                prefetch={false}
+                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all"
+              >
+                2026 Draw Schedule
+              </Link>
+            </div>
           </div>
         </div>
 

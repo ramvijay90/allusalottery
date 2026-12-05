@@ -6,6 +6,7 @@ import State from '@/models/State';
 import Game from '@/models/Game';
 import Result from '@/models/Result';
 import { CATEGORIES } from '@/lib/lotteryCategories';
+import { shouldIndexGameSubtabs } from '@/lib/seoIndexing';
 
 export const dynamic = 'force-dynamic';
 
@@ -239,6 +240,8 @@ export async function GET(req: NextRequest) {
                 reason
             };
 
+            const subtabAllowed = googleStatus === 'INDEXABLE_SITEMAP' && shouldIndexGameSubtabs(g.stateSlug, g.slug);
+
             rows.push(
                 { id: `g-${g._id}`, url: `/results/${g.stateSlug}/${g.slug}`, pageType: 'Game Hub', ...basePayload },
                 {
@@ -246,16 +249,24 @@ export async function GET(req: NextRequest) {
                     url: `/results/${g.stateSlug}/${g.slug}/history`,
                     pageType: 'Past History',
                     ...basePayload,
-                    googleStatus: 'NOINDEX_THIN_EMPTY',
-                    reason: 'Consolidated sub-tab (noindex, follow; canonical ranking on Game Hub)'
+                    ...(subtabAllowed
+                        ? { reason: 'Unique game history archive indexed & in sitemap' }
+                        : {
+                            googleStatus: 'NOINDEX_THIN_EMPTY',
+                            reason: 'Secondary multi-state or inactive clone (noindex, follow; canonical on primary hub)'
+                        })
                 },
                 {
                     id: `c-${g._id}`,
                     url: `/results/${g.stateSlug}/${g.slug}/chart`,
                     pageType: 'Visual Chart',
                     ...basePayload,
-                    googleStatus: 'NOINDEX_THIN_EMPTY',
-                    reason: 'Consolidated sub-tab (noindex, follow; canonical ranking on Game Hub)'
+                    ...(subtabAllowed
+                        ? { reason: 'Unique game 2026 visual chart indexed & in sitemap' }
+                        : {
+                            googleStatus: 'NOINDEX_THIN_EMPTY',
+                            reason: 'Secondary multi-state or inactive clone (noindex, follow; canonical on primary hub)'
+                        })
                 },
                 {
                     id: `l-${g._id}`,

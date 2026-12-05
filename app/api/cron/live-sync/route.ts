@@ -115,6 +115,7 @@ export async function GET(request: NextRequest) {
                 revalidatePath('/');
                 revalidatePath('/live-results');
                 revalidatePath('/sitemap.xml');
+                revalidatePath('/feed.xml');
             } catch (_) {}
         }
 

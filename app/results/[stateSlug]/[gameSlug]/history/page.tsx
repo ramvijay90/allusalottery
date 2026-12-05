@@ -4,9 +4,11 @@ import { ChevronLeft, Calendar, TrendingUp } from 'lucide-react';
 import { getStateLotteryDetails } from '@/lib/stateLotteryInfo';
 import { getGameData, resolveAliases } from '@/lib/getGameData';
 import { buildGameKeywords, formatDrawSummaryLine, getCountryKeywordBundle } from '@/lib/seoKeywords';
+import { shouldIndexGameSubtabs } from '@/lib/seoIndexing';
 import GameChartAnalytics from '@/components/GameChartAnalytics';
 import GameSubNav from '@/components/GameSubNav';
 import RecentDrawsSummary from '@/components/RecentDrawsSummary';
+import ChartImagePreview from '@/components/ChartImagePreview';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import AfterContentAd from '@/components/ads/AfterContentAd';
 import SidebarAd from '@/components/ads/SidebarAd';
@@ -24,12 +26,17 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const currentYear = new Date().getFullYear();
     const stateDetails = getStateLotteryDetails(resolvedState);
     const bundle = getCountryKeywordBundle(data.state.country, resolvedState, data.state.name);
-    const recent3 = (data.history || []).slice(0, 3).map((h: any) => formatDrawSummaryLine(h)).filter(Boolean);
+    const recent2 = (data.history || []).slice(0, 2).map((h: any) => formatDrawSummaryLine(h)).filter(Boolean);
 
     const title = `${data.state.name} ${data.game.name} Past Winning Numbers (${currentYear})`;
-    const description = `${data.game.name} Past Winning Numbers & Last 6 Months (${bundle.operatorShort}): ${recent3.length > 0 ? recent3.join('; ') + '. ' : ''}Complete ${currentYear} draw history, dates & jackpots.`;
+    const rawDesc = `${data.state.name} ${data.game.name} past winning numbers (${bundle.operatorShort}): ${recent2.length > 0 ? recent2.join('; ') + '. ' : ''}Full ${currentYear} draw dates & archive.`;
+    const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).trimEnd()}...` : rawDesc;
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/history`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
+    const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
+    const lastDrawMs = data.game.lastDrawDate ? new Date(data.game.lastDrawDate).getTime() : 0;
+    const isActiveDraw = hasNumbers && lastDrawMs >= Date.now() - 60 * 24 * 60 * 60 * 1000;
+    const canIndex = isActiveDraw && shouldIndexGameSubtabs(resolvedState, resolvedGame);
 
     return {
         title,
@@ -37,8 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
         alternates: {
             canonical: canonicalUrl,
         },
-        // Keep /history usable interactively while consolidating search indexing onto canonical Game Hub URL
-        robots: { index: false, follow: true },
+        // Index all unique state/country draw archives + canonical multi-state hubs; noindex secondary multi-state clones
+        robots: canIndex ? { index: true, follow: true } : { index: false, follow: true },
         keywords: buildGameKeywords({
             stateName: data.state.name,
             stateSlug: resolvedState,
@@ -113,6 +120,23 @@ export default async function GameHistoryPage({ params }: { params: Promise<{ st
         }
     };
 
+    const newsArticleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        'headline': `${state.name} ${game.name} Past Winning Numbers & ${currentYear} Draw Archive`,
+        'description': `Complete verified ${state.name} ${game.name} past winning numbers and draw dates for ${currentYear}.`,
+        'image': [`https://allusalottery.com/results/${state.slug}/${game.slug}/opengraph-image`],
+        'datePublished': dateModifiedIso,
+        'dateModified': dateModifiedIso,
+        'mainEntityOfPage': `https://allusalottery.com/results/${state.slug}/${game.slug}/history`,
+        'author': { '@type': 'Organization', 'name': 'All USA Lottery', 'url': 'https://allusalottery.com' },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'All USA Lottery',
+            'logo': { '@type': 'ImageObject', 'url': 'https://allusalottery.com/apple-icon.png' }
+        }
+    };
+
     const faqSchema = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -145,6 +169,10 @@ export default async function GameHistoryPage({ params }: { params: Promise<{ st
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleSchema) }}
             />
             <script
                 type="application/ld+json"
@@ -204,6 +232,16 @@ export default async function GameHistoryPage({ params }: { params: Promise<{ st
 
                 {/* After Content Ad */}
                 <AfterContentAd />
+
+                {/* Downloadable Visual Archive Preview Card for Google Images */}
+                <ChartImagePreview
+                    imageSrc={`/results/${state.slug}/${game.slug}/opengraph-image`}
+                    altText={`${state.name} ${game.name} Past Winning Numbers & ${currentYear} Archive Chart`}
+                    title={`${state.name} ${game.name} ${currentYear} History Card`}
+                    caption={`${state.name} ${game.name} Past Draw History & Verified ${currentYear} Results Card`}
+                    downloadFileName={`${state.slug}-${game.slug}-history-${currentYear}.png`}
+                    priority={false}
+                />
 
                 {/* SEO Guide for History Searchers */}
                 <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-4">

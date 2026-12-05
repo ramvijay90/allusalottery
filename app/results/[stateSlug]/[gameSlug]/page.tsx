@@ -92,20 +92,22 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const isMultiState = ['powerball', 'megamillions', 'mega-millions', 'lotto-america', 'millionaire-for-life', 'cash-4-life', 'lucky-for-life', 'lotto-max', 'canada-lotto-6-49', 'daily-grand', 'lottomax', 'euro-millions', 'euromillions', 'euro-jackpot', 'eurojackpot', 'nz-powerball', 'nz-lotto', 'nz-keno', 'sa-powerball', 'sa-lotto', 'sa-daily-lotto', 'ng-mega-jackpot'].includes(data.game.slug.toLowerCase());
     const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
 
-    // SERP-optimized KL-style title matching top-ranking searches
+    const shortDrawDate = data.game.lastDrawDate
+        ? new Date(data.game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+        : `${currentYear}`;
+
+    // SERP-optimized KL-style title with live draw date for higher CTR
     const title = isMultiState
-        ? `${data.state.name} ${data.game.name} Winning Numbers ${currentYear} & Chart`
-        : `${data.state.name} ${data.game.name} Winning Numbers & ${currentYear} Chart`;
+        ? `${data.state.name} ${data.game.name} Winning Numbers (${shortDrawDate}) | ${currentYear} Chart`
+        : `${data.state.name} ${data.game.name} Winning Numbers (${shortDrawDate}) & Chart`;
     const cleanJp = cleanJackpot(data.game.jackpot);
-    const recentDraws = (data.history || []).slice(0, 2).map((h: any) => formatDrawSummaryLine(h)).filter(Boolean);
-    const latestNumsSnippet = recentDraws.length > 0
-        ? `${recentDraws.join('; ')}${cleanJp ? ` (${cleanJp})` : ''}. `
-        : hasNumbers
-            ? `${data.game.numbers.slice(0, 7).join('-')}${data.game.powerBall ? ` (${data.game.powerBall})` : ''}. `
-            : '';
+    const latestLine = hasNumbers
+        ? `${data.game.numbers.slice(0, 7).join('-')}${data.game.powerBall ? ` (${data.game.powerBall})` : ''}`
+        : '';
     const payoutInfo = getGamePayoutAndSchedule(resolvedGame, data.game.name, resolvedState, data.state.country);
-    const cashOpt = payoutInfo.supportsCashOption ? estimateCashOptionLabel(cleanJp) : null;
-    const description = `${data.state.name} ${data.game.name} winning numbers, hot/cold stats (last 20 & 100 draws), prize payouts & odds (${bundle.operatorShort}): ${latestNumsSnippet}${cashOpt ? `${cashOpt}. ` : ''}${currentYear} charts, overdue due ratios, draw times (${payoutInfo.drawDaysTime}), claim (${stateDetails.claimPeriod}) & tax (${stateDetails.stateTaxRate}).`;
+    // Keep SERP meta description crisp under ~155 chars so key numbers & jackpot never truncate
+    const rawDesc = `${data.state.name} ${data.game.name} (${shortDrawDate}): ${latestLine || 'Live results'}${cleanJp ? ` • ${cleanJp}` : ''}. ${payoutInfo.drawDaysTime} payouts, tax & ${currentYear} chart.`;
+    const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).trimEnd()}...` : rawDesc;
     const canonicalUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}`;
     const ogImageUrl = `https://allusalottery.com/results/${resolvedState}/${resolvedGame}/opengraph-image`;
 
@@ -294,8 +296,24 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
         ]
     };
 
-    // Schema.org WebPage + Dataset JSON-LD (avoids stale Event warnings & strengthens Google Dataset/Discover image discovery)
+    // Schema.org WebPage + Dataset + NewsArticle JSON-LD (freshness + Google Dataset/Images discovery)
     const dateModifiedIso = game.lastDrawDate ? new Date(game.lastDrawDate).toISOString() : new Date().toISOString();
+    const newsArticleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        'headline': `${state.name} ${game.name} Winning Numbers (${formattedLastDraw})${cleanJackpot(game.jackpot) ? ` - ${cleanJackpot(game.jackpot)} Jackpot` : ''}`,
+        'description': `Official ${state.name} ${game.name} results for ${formattedLastDraw}: ${(game.numbers || []).join(', ')}${game.powerBall ? ` + ${game.powerBall}` : ''}.`,
+        'image': [`https://allusalottery.com/results/${state.slug}/${game.slug}/opengraph-image`],
+        'datePublished': dateModifiedIso,
+        'dateModified': dateModifiedIso,
+        'mainEntityOfPage': `https://allusalottery.com/results/${state.slug}/${game.slug}`,
+        'author': { '@type': 'Organization', 'name': 'All USA Lottery', 'url': 'https://allusalottery.com' },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'All USA Lottery',
+            'logo': { '@type': 'ImageObject', 'url': 'https://allusalottery.com/apple-icon.png' }
+        }
+    };
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -342,6 +360,10 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleSchema) }}
             />
             <script
                 type="application/ld+json"

@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Lucky Number Generator 2026 | Lottery Number Generator & Quick Pick',
-  description: 'Free Lucky Number Generator & Lottery Number Picker 2026. Pick your lucky lottery numbers for Powerball, Mega Millions, Lotto Max, 6/49, EuroMillions, UK 49s, Pick 3/4, Numerology, Horoscope & Scrambler.',
+  description: 'Free 2026 Lucky Number Generator for Powerball, Mega Millions, US states, Lotto Max, EuroMillions, UK 49s, Pick 3/4, Numerology & Zodiac.',
   keywords: [
     'lucky number generator',
     'lottery number generator',
@@ -85,14 +85,47 @@ const breadcrumbSchema = {
   ]
 };
 
+const imageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "contentUrl": "https://allusalottery.com/opengraph-image",
+  "url": "https://allusalottery.com/opengraph-image",
+  "name": "Lucky Number Generator 2026",
+  "caption": "Lucky Number Generator & Lottery Number Picker",
+  "description": "Free Lucky Number Generator for Powerball, Mega Millions, US State Lotteries, Canada, UK, Europe, Australia, NZ & Africa."
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What lottery number generators are included?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can access 95+ dedicated lottery generators covering Powerball, Mega Millions, 24+ US state lotteries, Canada Lotto Max & 6/49, EuroMillions, UK Lotto, Australia Powerball, NZ Lotto, South Africa PowerBall, Numerology, Horoscope, Scrambler, and Combinator."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I combine hot numbers or birthday numerology with random picks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Switch tabs between Quick Pick, Truly Lucky Touch, Numerology, Horoscopic Zodiac, Scrambler, and Combinator, or open any game's dedicated generator page for customized ball ranges."
+      }
+    }
+  ]
+};
+
 export default function LuckyNumberGeneratorMainPage() {
   const regions = [
-    { title: 'USA Lotteries (Powerball, Mega Millions & 2by2)', filter: 'USA' },
-    { title: 'Canada Lotteries (Lotto Max, 6/49 & Daily Grand)', filter: 'Canada' },
-    { title: 'UK & Europe Lotteries (EuroMillions, UK 49s & Irish Lotto)', filter: 'Europe' },
-    { title: 'Australia Lotteries (Oz Powerball, Oz Lotto & Tatts)', filter: 'Australia' },
-    { title: 'New Zealand & Africa (NZ Powerball, SA & Nigeria)', filter: 'NZ_ZA' },
-    { title: 'Lucky Modes & Popular Number Formats (6/49, 5/90)', filter: 'Global' },
+    { title: 'USA National & State Lotteries (Powerball, SuperLotto, Lotto Texas, NY & FL)', filter: 'USA' },
+    { title: 'Canada Lotteries (Lotto Max, 6/49, Ontario 49 & Daily Grand)', filter: 'Canada' },
+    { title: 'UK & Europe Lotteries (EuroMillions, UK Lotto, UK 49s & Irish Lotto)', filter: 'Europe' },
+    { title: 'Australia Lotteries (Oz Powerball, Oz Lotto, Tatts & Set for Life)', filter: 'Australia' },
+    { title: 'New Zealand & Africa (NZ Powerball, Strike, SA & Nigeria)', filter: 'NZ_ZA' },
+    { title: 'Lucky Modes & Popular Number Formats (Numerology, Zodiac, 6/49, 5/90)', filter: 'Global' },
     { title: 'Digit Box, Straight & Kerala Tools', filter: 'Digit' },
   ];
 
@@ -107,6 +140,16 @@ export default function LuckyNumberGeneratorMainPage() {
         id="breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        id="image-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(imageSchema) }}
+      />
+      <script
+        id="faq-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
       {/* Hero Section */}
@@ -175,6 +218,7 @@ export default function LuckyNumberGeneratorMainPage() {
                       <Link
                         key={cat.id}
                         href={`/lucky-number-generator/${cat.id}`}
+                        prefetch={false}
                         className="p-3.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-100 hover:border-amber-200 transition-all group flex items-center justify-between"
                       >
                         <div className="flex items-center gap-2.5">

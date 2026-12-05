@@ -50,6 +50,11 @@ export const metadata: Metadata = {
       { url: '/apple-touch-icon.png?v=3', sizes: '180x180', type: 'image/png' },
     ],
   },
+  alternates: {
+    types: {
+      'application/rss+xml': [{ url: 'https://allusalottery.com/feed.xml', title: 'All USA Lottery Live Results RSS Feed' }],
+    },
+  },
   robots: {
     index: true,
     follow: true,
@@ -172,6 +177,7 @@ export default function RootLayout({
                   <li><Link href="/?country=New Zealand#states" className="hover:text-white transition-colors">New Zealand Results</Link></li>
                   <li><Link href="/?country=Africa#states" className="hover:text-white transition-colors">Africa (SA &amp; Nigeria)</Link></li>
                   <li><Link href="/live-results" className="hover:text-white transition-colors">Live Results Feed</Link></li>
+                  <li><Link href="/schedule" className="hover:text-white transition-colors">2026 Draw Schedule</Link></li>
                   <li><Link href="/search" className="hover:text-white transition-colors">Search Schemes &amp; Numbers</Link></li>
                   <li><Link href="/lucky-number-generator" className="hover:text-white transition-colors">Lucky Number Generator</Link></li>
                   <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
@@ -185,7 +191,104 @@ export default function RootLayout({
                   <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Use</Link></li>
                   <li><Link href="/#jackpots" className="hover:text-white transition-colors">Top Jackpots</Link></li>
+                  <li><a href="/feed.xml" className="hover:text-white transition-colors">Live Results RSS Feed</a></li>
                 </ul>
+              </div>
+            </div>
+
+            {/* Sitewide Internal Links Hub (Boosts Crawl Frequency across Money Hubs, Charts & Lucky Generators) */}
+            <div className="mt-14 pt-10 border-t border-white/10 space-y-6">
+              <div>
+                <h4 className="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">
+                  National Results &amp; 2026 Visual Charts
+                </h4>
+                <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-400">
+                  <Link href="/results/ca/powerball" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Powerball Results</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ca/powerball/chart" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Powerball Chart 2026</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ca/mega-millions" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Mega Millions Results</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ca/mega-millions/chart" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Mega Millions Chart</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/on/lotto-max" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Lotto Max Results</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/on/canada-lotto-6-49" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Canada Lotto 6/49</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/eu/euromillions" prefetch={false} className="hover:text-[#f59e0b] transition-colors">EuroMillions Chart</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/uk/uk-lotto" prefetch={false} className="hover:text-[#f59e0b] transition-colors">UK National Lotto</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/au-nsw/powerball-australia" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Australia Powerball</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/nz/nz-powerball" prefetch={false} className="hover:text-[#f59e0b] transition-colors">NZ Powerball</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/za/sa-powerball" prefetch={false} className="hover:text-[#f59e0b] transition-colors">SA PowerBall</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ng/ng-mega-jackpot" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Nigeria Mega Jackpot</Link>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">
+                  Popular State &amp; Regional Game Archives
+                </h4>
+                <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-400">
+                  <Link href="/results/ca/superlotto-plus" prefetch={false} className="hover:text-[#f59e0b] transition-colors">CA SuperLotto Plus</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/fl/lotto" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Florida Lotto</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/fl/fantasy-5-evening" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Florida Fantasy 5</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/tx/lotto-texas" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Lotto Texas</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ny/lotto" prefetch={false} className="hover:text-[#f59e0b] transition-colors">New York Lotto</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/ny/take-5-evening" prefetch={false} className="hover:text-[#f59e0b] transition-colors">NY Take 5</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/az/the-pick" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Arizona The Pick</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/az/pick-3" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Arizona Pick 3</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/oh/classic-lotto" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Ohio Classic Lotto</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/mi/lotto-47" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Michigan Lotto 47</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/nj/pick-6" prefetch={false} className="hover:text-[#f59e0b] transition-colors">NJ Pick-6</Link>
+                  <span>&bull;</span>
+                  <Link href="/results/il/lotto" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Illinois Lotto</Link>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">
+                  Dedicated Lucky Number Generators
+                </h4>
+                <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-slate-400">
+                  <Link href="/lucky-number-generator/powerball" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Powerball Picker</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/mega-millions" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Mega Millions Picker</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/quick-pick" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Quick Pick Generator</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/numerology" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Numerology Numbers</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/horoscope" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Horoscopic Zodiac</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/pick-3" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Pick 3 Generator</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/pick-4" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Pick 4 Generator</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/lotto-max" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Lotto Max Generator</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/euro-millions" prefetch={false} className="hover:text-[#f59e0b] transition-colors">EuroMillions Generator</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/ca-superlotto-plus" prefetch={false} className="hover:text-[#f59e0b] transition-colors">SuperLotto Plus Picker</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/lotto-texas" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Lotto Texas Picker</Link>
+                  <span>&bull;</span>
+                  <Link href="/lucky-number-generator/florida-fantasy-5" prefetch={false} className="hover:text-[#f59e0b] transition-colors">Florida Fantasy 5 Picker</Link>
+                </div>
               </div>
             </div>
 

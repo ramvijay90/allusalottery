@@ -132,24 +132,25 @@ async function getStates(country?: string) {
 async function getTopJackpots() {
   try {
     await connectToDatabase();
+    // Pin Hero Jackpot cards to consistent canonical state hubs so Homepage authority stays stable across crawls
     const [powerball, mega, lottomax] = await Promise.all([
-      Game.findOne({ name: /Powerball/i }).sort({ lastDrawDate: -1 }).lean(),
-      Game.findOne({ name: /Mega Millions/i }).sort({ lastDrawDate: -1 }).lean(),
-      Game.findOne({ name: /Lotto Max/i }).sort({ lastDrawDate: -1 }).lean(),
+      Game.findOne({ stateSlug: 'ca', slug: 'powerball' }).lean(),
+      Game.findOne({ stateSlug: 'ca', slug: 'mega-millions' }).lean(),
+      Game.findOne({ stateSlug: 'on', slug: 'lotto-max' }).lean(),
     ]);
 
     const formatJackpot = (game: any, defaultPrice: string) => {
       const dbPrice = game?.jackpot || '';
-      let clean = dbPrice.split('US$')[0].trim(); // Clean up Canada dual-str
+      const clean = dbPrice.split('US$')[0].trim(); // Clean up Canada dual-str
       if (!clean) return { price: defaultPrice, highlight: 'Million' };
-      
+
       if (clean.includes('Billion')) return { price: clean.replace(/Billion/i, '').trim(), highlight: 'Billion' };
       if (clean.includes('Million')) return { price: clean.replace(/Million/i, '').trim(), highlight: 'Million' };
       return { price: clean, highlight: '' };
     };
 
     const formatDate = (date: Date | undefined) => {
-      if (!date) return 'March 18, 2024';
+      if (!date) return 'Updated Live';
       const d = new Date(date);
       const months = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -159,26 +160,26 @@ async function getTopJackpots() {
     };
 
     return [
-      { 
-        name: 'Powerball', 
-        slug: powerball?.slug || 'powerball', 
-        state: powerball?.stateSlug || 'az', 
+      {
+        name: 'Powerball',
+        slug: 'powerball',
+        state: 'ca',
         ...formatJackpot(powerball, '$450'),
         cashLabel: estimateCashOptionLabel(powerball?.jackpot) || 'Official Multi-State Jackpot',
         lastDraw: formatDate(powerball?.lastDrawDate)
       },
-      { 
-        name: 'Mega Millions', 
-        slug: mega?.slug || 'megamillions', 
-        state: mega?.stateSlug || 'ca', 
+      {
+        name: 'Mega Millions',
+        slug: 'mega-millions',
+        state: 'ca',
         ...formatJackpot(mega, '$325'),
         cashLabel: estimateCashOptionLabel(mega?.jackpot) || 'Official Multi-State Jackpot',
         lastDraw: formatDate(mega?.lastDrawDate)
       },
-      { 
-        name: 'Lotto Max', 
-        slug: lottomax?.slug || 'lottomax', 
-        state: lottomax?.stateSlug || 'ac', 
+      {
+        name: 'Lotto Max',
+        slug: 'lotto-max',
+        state: 'on',
         ...formatJackpot(lottomax, '$70'),
         cashLabel: 'Tax-Free Canadian National Jackpot',
         lastDraw: formatDate(lottomax?.lastDrawDate)
@@ -187,9 +188,9 @@ async function getTopJackpots() {
   } catch (error) {
     console.error("Failed to fetch jackpots", error);
     return [
-      { name: 'Powerball', slug: 'powerball', state: 'az', price: '$450', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'March 18, 2024' },
-      { name: 'Mega Millions', slug: 'megamillions', state: 'ca', price: '$325', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'March 18, 2024' },
-      { name: 'Lotto Max', slug: 'lottomax', state: 'ac', price: '$70', highlight: 'Million', cashLabel: 'Tax-Free Canadian National Jackpot', lastDraw: 'March 18, 2024' },
+      { name: 'Powerball', slug: 'powerball', state: 'ca', price: '$450', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live' },
+      { name: 'Mega Millions', slug: 'mega-millions', state: 'ca', price: '$325', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live' },
+      { name: 'Lotto Max', slug: 'lotto-max', state: 'on', price: '$70', highlight: 'Million', cashLabel: 'Tax-Free Canadian National Jackpot', lastDraw: 'Updated Live' },
     ];
   }
 }
@@ -300,6 +301,15 @@ export default async function Home() {
     ]
   };
 
+  const imageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ImageObject',
+    'contentUrl': 'https://allusalottery.com/opengraph-image',
+    'url': 'https://allusalottery.com/opengraph-image',
+    'name': 'USA & Global Lottery Results Today 2026',
+    'caption': 'Live Winning Numbers, Jackpots & 2026 Statistical Charts'
+  };
+
   return (
     <>
       <script
@@ -309,6 +319,10 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(imageSchema) }}
       />
       <script
         type="application/ld+json"
