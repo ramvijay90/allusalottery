@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Calendar, ChevronRight, Download, Filter, Flame, Hash, Sparkles, TrendingUp, Zap, Clock, Grid, BarChart3, HelpCircle, Copy, Share2, Check, MessageCircle, Send, X, Mail, Activity, Target } from 'lucide-react';
-import { computeComprehensiveStats, StatWindowKey } from '@/lib/lotteryStatistics';
+import { computeComprehensiveStats, extractCleanBonusTokens, normalizeBonusString, StatWindowKey } from '@/lib/lotteryStatistics';
 import DeepStatsPanel, { BallXRayExplorer, StatWindowBar } from '@/components/DeepStatsPanel';
 
 interface HistoryItem {
@@ -87,6 +87,39 @@ function cleanNumbersList(numbers?: string[]): string[] {
     .filter((n) => n.length > 0 && n.length <= 20 && !/^[+-]\d+$/.test(n) && !/^official$/i.test(n));
 }
 
+function normalizeHistoryItem(item: HistoryItem): HistoryItem {
+  return {
+    ...item,
+    numbers: cleanNumbersList(item.numbers),
+    powerBall: normalizeBonusString(item.powerBall),
+  };
+}
+
+function renderBonusPills(rawBonus?: string, variant: 'lg' | 'md' | 'sm' = 'md') {
+  const tokens = extractCleanBonusTokens(rawBonus);
+  if (tokens.length === 0) return null;
+
+  const sizeCls =
+    variant === 'lg'
+      ? 'min-w-8 sm:min-w-9 w-auto px-1.5 h-8 sm:h-9 text-xs sm:text-sm border-2 border-white ring-2 ring-red-300 shadow-md'
+      : variant === 'sm'
+      ? 'min-w-6 w-auto px-1 h-6 text-[11px] shadow-xs'
+      : 'min-w-8 w-auto px-1.5 h-8 text-xs border-2 border-white ring-2 ring-red-300 shadow-xs';
+
+  return (
+    <div className="flex items-center gap-1.5 pl-1.5 ml-0.5 border-l-2 border-slate-200 shrink-0">
+      {tokens.map((tok, i) => (
+        <span
+          key={i}
+          className={`${sizeCls} rounded-full bg-red-600 text-white font-black flex items-center justify-center whitespace-nowrap overflow-hidden shrink-0`}
+        >
+          {tok}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function GameChartAnalytics({
   initialHistory,
   gameName,
@@ -97,23 +130,13 @@ export default function GameChartAnalytics({
   defaultTab = 'latest',
 }: GameChartAnalyticsProps) {
   const [history, setHistory] = useState<HistoryItem[]>(() =>
-    (initialHistory || []).map((item) => ({
-      ...item,
-      numbers: cleanNumbersList(item.numbers),
-      powerBall: item.powerBall && String(item.powerBall).trim().length > 0 ? String(item.powerBall).trim() : undefined,
-    }))
+    (initialHistory || []).map(normalizeHistoryItem)
   );
 
   // Sync if initialHistory prop changes
   useEffect(() => {
     if (Array.isArray(initialHistory) && initialHistory.length > 0) {
-      setHistory(
-        initialHistory.map((item) => ({
-          ...item,
-          numbers: cleanNumbersList(item.numbers),
-          powerBall: item.powerBall && String(item.powerBall).trim().length > 0 ? String(item.powerBall).trim() : undefined,
-        }))
-      );
+      setHistory(initialHistory.map(normalizeHistoryItem));
     }
   }, [initialHistory]);
   const [activeTab, setActiveTab] = useState<'latest' | 'monthly' | 'weekly' | 'yearly' | 'pending' | 'frequency' | 'insights' | 'table'>(defaultTab);
@@ -337,11 +360,7 @@ export default function GameChartAnalytics({
         if (Array.isArray(yearResults) && yearResults.length > 0) {
           setHistory((prev) => {
             const existingDates = new Set(prev.map(p => p.date.substring(0, 10)));
-            const cleanYearResults = yearResults.map(y => ({
-              ...y,
-              numbers: cleanNumbersList(y.numbers),
-              powerBall: y.powerBall && /^\d+$/.test(String(y.powerBall).trim()) ? String(y.powerBall).trim() : undefined,
-            }));
+            const cleanYearResults = yearResults.map(normalizeHistoryItem);
             const newItems = cleanYearResults.filter(y => !existingDates.has(y.date.substring(0, 10)));
             return [...prev, ...newItems].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
           });
@@ -387,7 +406,7 @@ export default function GameChartAnalytics({
       if (newResults.length === 0) {
         setHasMore(false);
       } else {
-        setHistory([...history, ...newResults]);
+        setHistory((prev) => [...prev, ...newResults.map(normalizeHistoryItem)]);
         setPage(nextPage);
       }
     } catch (error) {
@@ -810,20 +829,20 @@ export default function GameChartAnalytics({
               return (
                 <div
                   key={idx}
-                  className="bg-slate-50/70 hover:bg-amber-50/40 border-2 border-slate-200/80 hover:border-amber-300 rounded-2xl p-5 transition-all shadow-sm hover:shadow-md group flex flex-col justify-between"
+                  className="bg-slate-50/70 hover:bg-amber-50/40 border-2 border-slate-200/80 hover:border-amber-300 rounded-2xl p-4 sm:p-5 transition-all shadow-sm hover:shadow-md group flex flex-col justify-between overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200/60">
-                    <div className="flex items-center gap-2">
-                      <span className="w-8 h-8 rounded-xl bg-slate-900 text-[#f59e0b] font-black text-xs flex items-center justify-center shadow-xs shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-slate-900 text-[#f59e0b] font-black text-xs flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
                         {weekday}
                       </span>
-                      <div>
-                        <div className="text-xs font-black text-slate-900">{formattedDate}</div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{gameName}</div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-slate-900 truncate">{formattedDate}</div>
+                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">{gameName}</div>
                       </div>
                     </div>
                     {cleanJp && (
-                      <span className="text-[11px] font-black text-amber-950 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl shadow-xs whitespace-nowrap">
+                      <span className="text-[11px] font-black text-amber-950 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl shadow-xs whitespace-nowrap shrink-0">
                         💰 {cleanJp}
                       </span>
                     )}
@@ -846,13 +865,7 @@ export default function GameChartAnalytics({
                         </span>
                       );
                     })}
-                    {item.powerBall && (
-                      <div className="flex items-center gap-1.5 pl-1.5 ml-0.5 border-l-2 border-slate-200 shrink-0">
-                        <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-md border-2 border-white ring-2 ring-red-300 shrink-0">
-                          {item.powerBall}
-                        </span>
-                      </div>
-                    )}
+                    {renderBonusPills(item.powerBall, 'lg')}
                   </div>
 
                   <div className="text-[10px] text-slate-400 font-bold flex items-center justify-between pt-2 border-t border-slate-200/50 mt-1">
@@ -921,7 +934,7 @@ export default function GameChartAnalytics({
                     {monthDraws.map((d, i) => {
                       const cleanJp = cleanJackpot(d.jackpot);
                       return (
-                        <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all group">
+                        <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all group overflow-hidden">
                           <div>
                             <div className="text-xs font-black text-slate-900 flex items-center gap-2">
                               <span>{formatDateUTC(d.date, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -939,13 +952,7 @@ export default function GameChartAnalytics({
                                 {n}
                               </span>
                             ))}
-                            {d.powerBall && (
-                              <div className="flex items-center gap-1.5 pl-1 ml-0.5 border-l-2 border-slate-200 shrink-0">
-                                <span className="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-black flex items-center justify-center shadow-xs border-2 border-white ring-2 ring-red-300 shrink-0">
-                                  {d.powerBall}
-                                </span>
-                              </div>
-                            )}
+                            {renderBonusPills(d.powerBall, 'md')}
                           </div>
                         </div>
                       );
@@ -1053,7 +1060,7 @@ export default function GameChartAnalytics({
                       {dayDraws.map((d, i) => {
                         const cleanJp = cleanJackpot(d.jackpot);
                         return (
-                          <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all flex flex-col justify-between gap-3 group">
+                          <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all flex flex-col justify-between gap-3 group overflow-hidden">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <span className="w-8 h-8 rounded-xl bg-slate-900 text-[#f59e0b] font-black text-xs flex items-center justify-center shrink-0">
@@ -1080,13 +1087,7 @@ export default function GameChartAnalytics({
                                   {n}
                                 </span>
                               ))}
-                              {d.powerBall && (
-                                <div className="flex items-center gap-1.5 pl-1.5 ml-0.5 border-l-2 border-slate-200 shrink-0">
-                                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-md border-2 border-white ring-2 ring-red-200 shrink-0">
-                                    {d.powerBall}
-                                  </span>
-                                </div>
-                              )}
+                              {renderBonusPills(d.powerBall, 'lg')}
                             </div>
                           </div>
                         );
@@ -1142,11 +1143,7 @@ export default function GameChartAnalytics({
                               {n}
                             </span>
                           ))}
-                          {d.powerBall && (
-                            <span className="w-6 h-6 rounded-full bg-red-600 text-white font-bold text-[11px] flex items-center justify-center shadow-xs">
-                              {d.powerBall}
-                            </span>
-                          )}
+                          {renderBonusPills(d.powerBall, 'sm')}
                         </div>
                       </div>
                     ))}
@@ -1162,7 +1159,7 @@ export default function GameChartAnalytics({
       {/* 5. PENDING NUMBERS TAB (Smart Overdue & Due-Ratio Drought Tracker)        */}
       {/* ========================================================================= */}
       {activeTab === 'pending' && (
-        <div className="p-6 sm:p-8 space-y-8">
+        <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h3 className="text-xl font-black text-[#0f172a] uppercase tracking-tight flex items-center gap-2">
@@ -1214,18 +1211,18 @@ export default function GameChartAnalytics({
 
           {/* Dedicated Bonus Ball Overdue Strip */}
           {deepStats.hasBonusBall && deepStats.bonusOverdue.length > 0 && (
-            <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+            <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5 sm:p-4 space-y-3">
               <div className="text-xs font-black uppercase tracking-wider text-rose-950 flex items-center gap-2">
-                <Target size={14} className="text-rose-600" />
+                <Target size={14} className="text-rose-600 shrink-0" />
                 <span>Overdue Bonus / Powerball Selections</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {deepStats.bonusOverdue.slice(0, 8).map((b) => (
-                  <div key={b.number} className="bg-white border border-rose-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
-                    <span className="w-7 h-7 rounded-full bg-red-600 text-white font-black flex items-center justify-center">{b.number}</span>
-                    <div>
-                      <div className="font-black text-[#0f172a]">{b.drawsAgo === 0 ? 'Latest' : `${b.drawsAgo}g ago`}</div>
-                      <div className="text-[10px] font-bold text-rose-700">{b.dueRatio}x due • avg {b.avgGap}g</div>
+                  <div key={b.number} className="bg-white border border-rose-200 rounded-xl p-2 sm:px-3 sm:py-2 flex items-center gap-2 text-xs shadow-xs min-w-0">
+                    <span className="min-w-7 sm:min-w-8 w-auto px-1.5 h-7 sm:h-8 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden whitespace-nowrap">{b.number}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-black text-[#0f172a] truncate">{b.drawsAgo === 0 ? 'Latest' : `${b.drawsAgo}g ago`}</div>
+                      <div className="text-[10px] font-bold text-rose-700 truncate">{b.dueRatio}x due • avg {b.avgGap}g</div>
                     </div>
                   </div>
                 ))}
@@ -1298,7 +1295,7 @@ export default function GameChartAnalytics({
       {/* 6. HOT & COLD FREQUENCY TAB (Window Toggle + Bonus + Momentum + X-Ray)    */}
       {/* ========================================================================= */}
       {activeTab === 'frequency' && (
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-4 sm:p-6 md:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h3 className="text-xl font-black text-[#0f172a] uppercase tracking-tight flex items-center gap-2">
@@ -1409,11 +1406,11 @@ export default function GameChartAnalytics({
                 <div className="text-xs font-black uppercase tracking-wider text-red-950">
                   🔥 Hot Bonus / Powerball ({deepStats.windowLabel})
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {deepStats.hotBonusNumbers.map((b) => (
-                    <div key={b.number} className="bg-white border border-red-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
-                      <span className="w-7 h-7 rounded-full bg-red-600 text-white font-black flex items-center justify-center">{b.number}</span>
-                      <span className="font-black text-[#0f172a]">{b.count}x ({b.percent}%)</span>
+                    <div key={b.number} className="bg-white border border-red-200 rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs shadow-xs min-w-0">
+                      <span className="min-w-7 w-auto px-1.5 h-7 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden whitespace-nowrap">{b.number}</span>
+                      <span className="font-black text-[#0f172a] truncate">{b.count}x ({b.percent}%)</span>
                     </div>
                   ))}
                 </div>
@@ -1422,11 +1419,11 @@ export default function GameChartAnalytics({
                 <div className="text-xs font-black uppercase tracking-wider text-slate-800">
                   ❄️ Cold Bonus / Powerball ({deepStats.windowLabel})
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {deepStats.coldBonusNumbers.map((b) => (
-                    <div key={b.number} className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs shadow-xs">
-                      <span className="w-7 h-7 rounded-full bg-slate-800 text-white font-black flex items-center justify-center">{b.number}</span>
-                      <span className="font-black text-[#0f172a]">{b.count}x ({b.percent}%)</span>
+                    <div key={b.number} className="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs shadow-xs min-w-0">
+                      <span className="min-w-7 w-auto px-1.5 h-7 rounded-full bg-slate-800 text-white font-black text-xs flex items-center justify-center shrink-0 overflow-hidden whitespace-nowrap">{b.number}</span>
+                      <span className="font-black text-[#0f172a] truncate">{b.count}x ({b.percent}%)</span>
                     </div>
                   ))}
                 </div>
@@ -1520,11 +1517,7 @@ export default function GameChartAnalytics({
                           {n}
                         </span>
                       ))}
-                      {item.powerBall && (
-                        <span className="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-black flex items-center justify-center shadow-sm">
-                          {item.powerBall}
-                        </span>
-                      )}
+                      {renderBonusPills(item.powerBall, 'md')}
                     </div>
                   </td>
                   <td className="p-6 text-right">

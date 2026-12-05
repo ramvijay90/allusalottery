@@ -29,6 +29,13 @@ const RETIRED_SLUGS = new Set([
     'sprinto',
     'lotto-d',
     'salsa-bingo',
+    'cash-pop-coffee-break',
+    'cash-pop-lunch-break',
+    'cash-pop-rush-hour',
+    'cash-pop-prime-time',
+    'cash-pop-after-hours',
+    'dc-3-11-30pm',
+    'dc-4-11-30pm',
 ]);
 
 export type GoogleIndexStatus =

@@ -110,6 +110,9 @@ const SLUG_EXPLICIT_ALIASES: Record<string, Record<string, string[]>> = {
     de: {
         play5: ['play-5-night'],
     },
+    va: {
+        cash5night: ['cash-5'],
+    },
     me: {
         tristatepick3day: ['pick-3-day'],
         tristatepick3evening: ['pick-3-evening'],

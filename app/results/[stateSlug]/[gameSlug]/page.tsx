@@ -13,6 +13,7 @@ import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import AfterContentAd from '@/components/ads/AfterContentAd';
 import { getStateLotteryDetails } from '@/lib/stateLotteryInfo';
 import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 import { buildGameKeywords, formatDrawSummaryLine, getCountryKeywordBundle } from '@/lib/seoKeywords';
 import { estimateCashOptionLabel, getGamePayoutAndSchedule } from '@/lib/gamePayoutsAndSchedule';
 import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
@@ -180,6 +181,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
     const payoutInfo = getGamePayoutAndSchedule(game.slug, game.name, state.slug, state.country);
     const cashOptionEstimate = payoutInfo.supportsCashOption ? estimateCashOptionLabel(cleanJackpot(game.jackpot)) : null;
     const siblingSlugSet = new Set((siblingGames || []).map((sg: any) => String(sg.slug || '').toLowerCase()));
+    const bonusTokens = extractCleanBonusTokens(game.powerBall || game.bonusBall);
     const hasDrawDate = Boolean(game.lastDrawDate);
     const formattedLastDraw = hasDrawDate
         ? new Date(game.lastDrawDate).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
@@ -432,14 +434,14 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                                     {num}
                                 </span>
                             ))}
-                            {game.powerBall && (
-                                <div className="relative group shrink-0">
+                            {bonusTokens.map((bTok: string, idx: number) => (
+                                <div key={`pb-${idx}`} className="relative group shrink-0">
                                     <div className="absolute inset-0 bg-red-600 blur-xl opacity-60 rounded-full animate-pulse"></div>
-                                    <span className="relative w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 aspect-square rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white text-xl sm:text-3xl md:text-4xl font-black flex items-center justify-center shadow-[0_10px_30px_rgba(220,38,38,0.6)] border-3 md:border-4 border-white animate-pulse shrink-0">
-                                        {game.powerBall}
+                                    <span className="relative min-w-12 h-12 sm:min-w-16 sm:h-16 md:min-w-20 md:h-20 px-2 aspect-square rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white text-xl sm:text-3xl md:text-4xl font-black flex items-center justify-center shadow-[0_10px_30px_rgba(220,38,38,0.6)] border-3 md:border-4 border-white animate-pulse shrink-0 whitespace-nowrap overflow-hidden">
+                                        {bTok}
                                     </span>
                                 </div>
-                            )}
+                            ))}
                         </div>
 
                         {/* Interactive Pill Indicators (Jackpot, Verification, Rules) */}

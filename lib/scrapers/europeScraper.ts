@@ -3,6 +3,7 @@ import connectToDatabase from '@/lib/db';
 import Game from '@/models/Game';
 import { revalidatePath } from 'next/cache';
 import { parseDrawDateUtc, upsertGameAndResult } from '@/lib/scrapers/syncUtils';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 
 export interface EuropeScrapeResult {
     totalScraped: number;
@@ -37,7 +38,11 @@ const FEED_CONFIGS = [
     { url: 'https://www.lotteryextreme.com/superenalotto/', label: 'Italy SuperEnalotto' },
     { url: 'https://www.lotteryextreme.com/lotto_de/', label: 'Germany Feed' },
     { url: 'https://www.lotteryextreme.com/el-gordo-de-la-primitiva/', label: 'Spain El Gordo' },
-    { url: 'https://www.lotteryextreme.com/lototurf/', label: 'Spain Lototurf' }
+    { url: 'https://www.lotteryextreme.com/lototurf/', label: 'Spain Lototurf' },
+    { url: 'https://www.lotteryextreme.com/49s/', label: 'UK 49s Feed' },
+    { url: 'https://www.lotteryextreme.com/france-loto/results', label: 'France Loto Feed' },
+    { url: 'https://www.lotteryextreme.com/france-loto/keno-results', label: 'France Keno Feed' },
+    { url: 'https://www.lotteryextreme.com/viking-lotto/results', label: 'Viking Lotto Feed' }
 ];
 
 const GAME_ROUTING: { pattern: RegExp; targetSlug: string; stateSlugs: string[] }[] = [
@@ -62,6 +67,27 @@ const GAME_ROUTING: { pattern: RegExp; targetSlug: string; stateSlugs: string[] 
     { pattern: /germany\s*keno|keno\s*deutschland/i, targetSlug: 'keno-germany', stateSlugs: ['eu-de', 'de-by'] }
 ];
 
+function extractBallsFromUl($: cheerio.CheerioAPI, root: any): { numbers: string[]; bonusParts: string[] } {
+    const numbers: string[] = [];
+    const bonusParts: string[] = [];
+    let isBonus = false;
+
+    $(root).find('li').each((_, b) => {
+        const bEl = $(b);
+        if (bEl.hasClass('dbx')) {
+            isBonus = true;
+            return;
+        }
+        const val = bEl.text().trim();
+        if (/^\d+$/.test(val)) {
+            if (isBonus) bonusParts.push(val);
+            else numbers.push(val);
+        }
+    });
+
+    return { numbers, bonusParts };
+}
+
 export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
     const parsedItems: ParsedGameItem[] = [];
 
@@ -85,6 +111,34 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
             const html = await res.text();
             const $ = cheerio.load(html);
 
+            // 1. Table-layout LotteryExtreme archives (France Loto, France Keno, Viking Lotto)
+            if (feed.url.includes('/france-loto/') || feed.url.includes('/viking-lotto/')) {
+                $('tr.cy').slice(0, 12).each((_, trEl) => {
+                    const headerText = $(trEl).find('td.cx').text().replace(/\s+/g, ' ').trim();
+                    if (!headerText) return;
+                    const isKeno = feed.url.includes('keno');
+                    const isViking = feed.url.includes('viking-lotto');
+                    const hourUtc = isKeno ? (/midi/i.test(headerText) ? 13 : 20) : 12;
+                    const drawDate = parseDrawDateUtc(headerText, hourUtc);
+                    if (!drawDate) return;
+
+                    const drawRow = $(trEl).next('tr');
+                    const { numbers, bonusParts } = extractBallsFromUl($, drawRow.find('ul.displayball'));
+                    if (numbers.length === 0) return;
+
+                    parsedItems.push({
+                        targetSlug: isKeno ? 'keno-france' : isViking ? 'viking-lotto' : 'french-loto',
+                        stateSlugs: isViking ? ['eu'] : ['fr'],
+                        name: isKeno ? 'Keno France' : isViking ? 'Viking Lotto' : 'French Loto',
+                        drawDate,
+                        exactTimestamp: isKeno,
+                        numbers,
+                        bonusBall: bonusParts.join(', ') || undefined,
+                    });
+                });
+                return;
+            }
+
             $('.xgm1').each((_, el) => {
                 const titleText = $(el).text().replace(/\s+/g, ' ').trim();
                 const xgm2 = $(el).next('.xgm2');
@@ -103,26 +157,85 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
                 const drawDate = parseDrawDateUtc(titleText, hourUtc);
                 if (!drawDate) return;
 
-                const numbers: string[] = [];
-                const bonusParts: string[] = [];
-                let isBonus = false;
+                // Dedicated UK 49s parser (Lunchtime & Teatime ULs inside .xgm2)
+                if (feed.url.includes('/49s/')) {
+                    const ukStates = ['uk', 'uk-eng', 'uk-sct', 'uk-wls', 'uk-nir'];
+                    xgm2.find('ul.displayball').each((__, ulEl) => {
+                        let prevTxt = '';
+                        let node = ulEl.previousSibling;
+                        while (node && !prevTxt) {
+                            if (node.type === 'text' && node.data && node.data.trim()) {
+                                prevTxt = node.data.trim();
+                            } else if (node.type === 'tag' && $(node).text().trim()) {
+                                prevTxt = $(node).text().trim();
+                            }
+                            node = node.previousSibling;
+                        }
+                        if (!/lunchtime|teatime/i.test(prevTxt)) return;
+                        const isTea = /teatime/i.test(prevTxt);
+                        const { numbers, bonusParts } = extractBallsFromUl($, ulEl);
+                        if (numbers.length >= 6) {
+                            parsedItems.push({
+                                targetSlug: isTea ? 'uk-49s-teatime' : 'uk-49s-lunchtime',
+                                stateSlugs: ukStates,
+                                name: isTea ? 'UK 49s Teatime' : 'UK 49s Lunchtime',
+                                drawDate,
+                                numbers: numbers.slice(0, 6),
+                                bonusBall: bonusParts[0] || undefined,
+                            });
+                        }
+                    });
+                    return;
+                }
 
-                xgm2.find('ul.displayball li').each((_, b) => {
-                    const bEl = $(b);
-                    if (bEl.hasClass('dbx')) {
-                        isBonus = true;
-                        return;
+                // Dedicated El Gordo feed title omits game name ("29 noviembre 2026 ...")
+                if (feed.url.includes('/el-gordo-de-la-primitiva/')) {
+                    const { numbers, bonusParts } = extractBallsFromUl($, xgm2.find('ul.displayball'));
+                    if (numbers.length > 0) {
+                        parsedItems.push({
+                            targetSlug: 'el-gordo',
+                            stateSlugs: ['es', 'es-cat'],
+                            name: 'El Gordo de la Primitiva',
+                            drawDate,
+                            numbers,
+                            bonusBall: bonusParts.join(', ') || undefined,
+                        });
                     }
-                    const val = bEl.text().trim();
-                    if (/^\d+$/.test(val)) {
-                        if (isBonus) {
-                            bonusParts.push(val);
-                        } else {
-                            numbers.push(val);
+                    return;
+                }
+
+                // Extract German add-on games (Spiel 77 & Super 6) embedded in lotto_de card text
+                if (feed.url.includes('/lotto_de/')) {
+                    const cardTxt = xgm2.text().replace(/\s+/g, ' ').trim();
+                    const s77 = cardTxt.match(/Spiel\s*77:\s*([0-9\s]{7,20})/i);
+                    if (s77) {
+                        const digits = s77[1].replace(/\D+/g, '').split('').slice(0, 7);
+                        if (digits.length === 7) {
+                            parsedItems.push({
+                                targetSlug: 'spiel-77',
+                                stateSlugs: ['eu-de', 'de-by'],
+                                name: 'Spiel 77',
+                                drawDate,
+                                numbers: digits,
+                            });
                         }
                     }
-                });
+                    const sup6 = cardTxt.match(/Super\s*6:\s*([0-9\s]{6,18})/i);
+                    if (sup6) {
+                        const digits = sup6[1].replace(/\D+/g, '').split('').slice(0, 6);
+                        if (digits.length === 6) {
+                            parsedItems.push({
+                                targetSlug: 'super-6',
+                                stateSlugs: ['eu-de', 'de-by'],
+                                name: 'Super 6',
+                                drawDate,
+                                numbers: digits,
+                            });
+                        }
+                    }
+                }
 
+                const { numbers, bonusParts } = extractBallsFromUl($, xgm2.find('ul.displayball'));
                 if (numbers.length === 0) return;
 
                 for (const route of GAME_ROUTING) {
@@ -136,10 +249,6 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
                         } else if (feed.url.includes('/lotto_de/') && targetSlug === 'uk-lotto') {
                             targetSlug = 'lotto-6aus49';
                             stateSlugs = ['eu-de', 'de-by'];
-                        } else if (feed.url.includes('/el-gordo-de-la-primitiva/') && /^\d/.test(titleText)) {
-                            // Dedicated El Gordo feed title omits game name ("22 noviembre 2026 ...")
-                            targetSlug = 'el-gordo';
-                            stateSlugs = ['es', 'es-cat'];
                         }
 
                         let mainNumbers = numbers;
@@ -214,11 +323,12 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
         [...byGame.values()].map(async (entries) => {
             entries.sort((a, b) => a.item.drawDate.getTime() - b.item.drawDate.getTime());
             for (const { gameDoc, item } of entries) {
+                const pbTokens = extractCleanBonusTokens(item.bonusBall);
                 const didUpdate = await upsertGameAndResult(gameDoc, {
                     drawDate: item.drawDate,
                     numbers: item.numbers,
                     bonusBall: item.bonusBall || '',
-                    powerBall: '',
+                    powerBall: pbTokens.join(', '),
                     exactTimestamp: item.exactTimestamp
                 });
                 if (didUpdate) {

@@ -11,6 +11,7 @@ import InFeedAd from '@/components/ads/InFeedAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import ChartImagePreview from '@/components/ChartImagePreview';
 import NavActionLink from '@/components/NavActionLink';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 
 function cleanJackpot(jackpotStr?: string): string {
   if (!jackpotStr) return '';
@@ -345,16 +346,16 @@ export default async function LiveResultsPage() {
                                             {num}
                                         </span>
                                     ))}
-                                    {game.powerBall && (
-                                        <span className="w-12 h-12 bg-red-500 border-2 border-red-600 text-white text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform animate-pulse">
-                                            {game.powerBall}
+                                    {extractCleanBonusTokens(game.powerBall).map((tok: string, bIdx: number) => (
+                                        <span key={`pb-${bIdx}`} className="min-w-[3rem] px-2 h-12 bg-red-500 border-2 border-red-600 text-white text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform animate-pulse whitespace-nowrap overflow-hidden">
+                                            {tok}
                                         </span>
-                                    )}
-                                    {game.bonusBall && !game.powerBall && (
-                                        <span className="w-12 h-12 bg-amber-500 border-2 border-amber-600 text-white text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform">
-                                            {game.bonusBall}
+                                    ))}
+                                    {!game.powerBall && extractCleanBonusTokens(game.bonusBall).map((tok: string, bIdx: number) => (
+                                        <span key={`bb-${bIdx}`} className="min-w-[3rem] px-2 h-12 bg-amber-500 border-2 border-amber-600 text-white text-lg font-black rounded-full flex items-center justify-center shadow-lg transform group-hover:-translate-y-1 transition-transform whitespace-nowrap overflow-hidden">
+                                            {tok}
                                         </span>
-                                    )}
+                                    ))}
                                 </div>
 
                                 <div className="flex justify-end pr-2">

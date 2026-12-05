@@ -1,5 +1,6 @@
 import Game from '@/models/Game';
 import Result from '@/models/Result';
+import { normalizeBonusString } from '@/lib/lotteryStatistics';
 
 const MONTH_MAP: Record<string, number> = {
     jan: 1, january: 1, enero: 1,
@@ -140,17 +141,19 @@ export async function upsertGameAndResult(
         incomingDateStr > existingDateStr ||
         (!payload.exactTimestamp || payload.drawDate.getTime() >= existingTime);
 
+    const cleanPowerBall = payload.powerBall !== undefined ? (normalizeBonusString(payload.powerBall) || '') : undefined;
+
     let changed = false;
     if (shouldUpdateGame) {
         const numsChanged = JSON.stringify(gameDoc.numbers || []) !== JSON.stringify(payload.numbers);
-        const pbChanged = payload.powerBall !== undefined && (gameDoc.powerBall || '') !== payload.powerBall;
+        const pbChanged = cleanPowerBall !== undefined && (gameDoc.powerBall || '') !== cleanPowerBall;
         const bbChanged = payload.bonusBall !== undefined && (gameDoc.bonusBall || '') !== payload.bonusBall;
         const jpChanged = Boolean(payload.jackpot) && (gameDoc.jackpot || '') !== payload.jackpot;
         const dateChanged = !gameDoc.lastDrawDate || !isSameTimestamp;
 
         if (numsChanged || pbChanged || bbChanged || jpChanged || dateChanged || !existingDateStr) {
             gameDoc.numbers = payload.numbers;
-            if (payload.powerBall !== undefined) gameDoc.powerBall = payload.powerBall;
+            if (cleanPowerBall !== undefined) gameDoc.powerBall = cleanPowerBall;
             if (payload.bonusBall !== undefined) gameDoc.bonusBall = payload.bonusBall;
             if (payload.jackpot) gameDoc.jackpot = payload.jackpot;
             gameDoc.lastDrawDate = payload.drawDate;
@@ -183,7 +186,7 @@ export async function upsertGameAndResult(
                     gameId: gameDoc._id,
                     date: payload.drawDate,
                     numbers: payload.numbers,
-                    powerBall: payload.powerBall || '',
+                    powerBall: cleanPowerBall || '',
                     jackpot: payload.jackpot || gameDoc.jackpot || ''
                 }
             },
@@ -204,7 +207,7 @@ export async function upsertGameAndResult(
                     $set: {
                         date: payload.drawDate,
                         numbers: payload.numbers,
-                        powerBall: payload.powerBall ?? existingResult.powerBall ?? '',
+                        powerBall: cleanPowerBall ?? existingResult.powerBall ?? '',
                         jackpot: payload.jackpot || existingResult.jackpot || gameDoc.jackpot || ''
                     }
                 }
@@ -214,7 +217,7 @@ export async function upsertGameAndResult(
                 gameId: gameDoc._id,
                 date: payload.drawDate,
                 numbers: payload.numbers,
-                powerBall: payload.powerBall || '',
+                powerBall: cleanPowerBall || '',
                 jackpot: payload.jackpot || gameDoc.jackpot || ''
             });
         }

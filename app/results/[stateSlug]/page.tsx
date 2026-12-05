@@ -14,6 +14,7 @@ import ChartImagePreview from '@/components/ChartImagePreview';
 import LotteryChartNavigation from '@/components/LotteryChartNavigation';
 import NavActionLink from '@/components/NavActionLink';
 import { getCountryKeywordBundle, formatDrawSummaryLine } from '@/lib/seoKeywords';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
 
 const STATE_ABBREVIATIONS: { [key: string]: string } = {
@@ -417,11 +418,11 @@ export default async function StatePage({ params }: { params: Promise<{ stateSlu
                                             {num}
                                         </span>
                                     ))}
-                                    {game.powerBall && (
-                                        <span className="ball ball-power">
-                                            {game.powerBall}
+                                    {extractCleanBonusTokens(game.powerBall || game.bonusBall).map((bTok: string, idx: number) => (
+                                        <span key={`pb-${idx}`} className="ball ball-power">
+                                            {bTok}
                                         </span>
-                                    )}
+                                    ))}
                                 </div>
 
                                 <div className="flex flex-wrap justify-between items-center gap-3 border-t border-slate-50 pt-6">

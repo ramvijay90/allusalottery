@@ -199,7 +199,7 @@ export const getGameData = cache(async (stateSlug: string, gameSlug: string) => 
             date: game.lastDrawDate ? new Date(game.lastDrawDate).toISOString() : new Date().toISOString(),
             numbers: game.numbers,
             jackpot: game.jackpot || '',
-            powerBall: game.powerBall || ''
+            powerBall: game.powerBall || game.bonusBall || ''
         }] : []);
 
     return {

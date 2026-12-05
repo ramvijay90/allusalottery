@@ -5,6 +5,33 @@ export interface StatDrawItem {
   jackpot?: string;
 }
 
+/**
+ * Extracts clean bonus/Powerball tokens from raw scraper strings while rejecting
+ * non-ball labels (e.g. "Multiplier: 1.5") and corrupted multi-draw dumps.
+ */
+export function extractCleanBonusTokens(raw?: string): string[] {
+  if (!raw) return [];
+  const trimmed = String(raw).trim();
+  if (!trimmed || /multiplier/i.test(trimmed)) return [];
+
+  // Strip prefix labels like "Compl:", "Reintegro:", "Superzahl:", "Jolly:", "S.Star:"
+  const cleaned = trimmed.replace(/[A-Za-z.]+\s*:\s*/g, '');
+  const parts = cleaned
+    .split(/[\s,/|]+/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0 && p.length <= 5 && /^[A-Za-z0-9]+$/.test(p) && !/^(?:official|none|null|na)$/i.test(p));
+
+  if (parts.length === 0) return [];
+  // Corrupted historical archive rows concatenated multiple draws; index 0 is the draw's real bonus ball
+  if (parts.length > 3) return [parts[0]];
+  return parts.slice(0, 2);
+}
+
+export function normalizeBonusString(raw?: string): string | undefined {
+  const tokens = extractCleanBonusTokens(raw);
+  return tokens.length > 0 ? tokens.join(', ') : undefined;
+}
+
 export type StatWindowKey = 'last_10' | 'last_20' | 'last_30_days' | 'last_50' | 'last_100' | 'all';
 
 export type GameAnalysisMode = 'digit_positional' | 'alphanumeric' | 'lotto_balls';
@@ -312,8 +339,7 @@ export function computeComprehensiveStats(
     for (const num of seenMain) {
       freqMap[num] = (freqMap[num] || 0) + 1;
     }
-    if (d.powerBall && String(d.powerBall).trim().length > 0) {
-      const pb = String(d.powerBall).trim();
+    for (const pb of extractCleanBonusTokens(d.powerBall)) {
       bonusFreqMap[pb] = (bonusFreqMap[pb] || 0) + 1;
     }
   }
@@ -358,7 +384,7 @@ export function computeComprehensiveStats(
   const overdueList = buildGapMetrics(drawsDesc, (d) => d.numbers, 12);
   const bonusOverdue = buildGapMetrics(
     drawsDesc,
-    (d) => (d.powerBall && String(d.powerBall).trim() ? [String(d.powerBall).trim()] : []),
+    (d) => extractCleanBonusTokens(d.powerBall),
     12
   );
 
@@ -693,11 +719,12 @@ export function backtestTicket(
       }
     }
 
-    const pbNorm = draw.powerBall ? String(draw.powerBall).trim().toUpperCase() : '';
+    const drawBonusTokens = extractCleanBonusTokens(draw.powerBall).map((t) => t.toUpperCase());
     const bonusHit =
       Boolean(cleanBonus) &&
-      Boolean(pbNorm) &&
-      (cleanBonus === pbNorm || (!Number.isNaN(Number(cleanBonus)) && Number(cleanBonus) === Number(pbNorm)));
+      drawBonusTokens.some(
+        (pbNorm) => cleanBonus === pbNorm || (!Number.isNaN(Number(cleanBonus)) && !Number.isNaN(Number(pbNorm)) && Number(cleanBonus) === Number(pbNorm))
+      );
 
     if (hits > 0) {
       matchCounts[hits] = (matchCounts[hits] || 0) + 1;
