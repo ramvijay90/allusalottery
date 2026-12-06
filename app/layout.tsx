@@ -177,6 +177,8 @@ export default function RootLayout({
                   <li><Link href="/?country=New Zealand#states" className="hover:text-white transition-colors">New Zealand Results</Link></li>
                   <li><Link href="/?country=Africa#states" className="hover:text-white transition-colors">Africa (SA &amp; Nigeria)</Link></li>
                   <li><Link href="/live-results" className="hover:text-white transition-colors">Live Results Feed</Link></li>
+                  <li><Link href="/yesterday-results" className="hover:text-white transition-colors">Yesterday&apos;s Results</Link></li>
+                  <li><Link href="/calculator" className="hover:text-white transition-colors">Jackpot Tax Calculator</Link></li>
                   <li><Link href="/schedule" className="hover:text-white transition-colors">2026 Draw Schedule</Link></li>
                   <li><Link href="/search" className="hover:text-white transition-colors">Search Schemes &amp; Numbers</Link></li>
                   <li><Link href="/lucky-number-generator" className="hover:text-white transition-colors">Lucky Number Generator</Link></li>

@@ -11,6 +11,7 @@ import InFeedAd from '@/components/ads/InFeedAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import ChartImagePreview from '@/components/ChartImagePreview';
 import NavActionLink from '@/components/NavActionLink';
+import LiveDrawAutoRefresh from '@/components/LiveDrawAutoRefresh';
 import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 
 function cleanJackpot(jackpotStr?: string): string {
@@ -295,6 +296,24 @@ export default async function LiveResultsPage() {
                     <p className="text-sm sm:text-base text-slate-500 font-normal max-w-xl leading-relaxed min-h-[72px] sm:min-h-[52px]">
                         Watch instantly as state lotteries clear their drawings. The most absolutely recent global winners are pushed to the top of this feed.
                     </p>
+                    <div className="flex flex-wrap items-center gap-2.5 pt-3">
+                        <LiveDrawAutoRefresh />
+                        <Link
+                            href="/yesterday-results"
+                            prefetch={false}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-black transition-colors"
+                        >
+                            <Calendar size={13} />
+                            <span>Yesterday&apos;s Draws</span>
+                        </Link>
+                        <Link
+                            href="/search?tab=check"
+                            prefetch={false}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#0f172a] border border-slate-200 text-xs font-black transition-colors"
+                        >
+                            <span>Check Pick 3 / 4 &amp; Numbers</span>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Before Content Ad */}

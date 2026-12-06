@@ -5,6 +5,7 @@ import State from '@/models/State';
 import Result from '@/models/Result';
 import { cleanJackpot } from '@/lib/getGameData';
 import { buildSchemeSearchRegexes, SCHEME_DIRECTORY } from '@/lib/lotterySchemes';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +32,14 @@ export async function GET(req: NextRequest) {
   const pbParam = (searchParams.get('pb') || '').trim();
 
   if (mode === 'check') {
+    const cleanInput = numbersParam.trim();
+    const isConcatDigitCombo = /^\d{2,5}$/.test(cleanInput);
+    const concatDigits = isConcatDigitCombo ? cleanInput.split('') : [];
+    const sortedConcatDigits = [...concatDigits].sort().join('');
+
     const userNums = Array.from(
       new Set(
-        numbersParam
+        cleanInput
           .split(/[\s,;|-]+/)
           .map((s) => s.trim())
           .filter((s) => /^\d+$/.test(s))
@@ -41,7 +47,7 @@ export async function GET(req: NextRequest) {
       )
     );
 
-    if (userNums.length === 0) {
+    if (userNums.length === 0 && !isConcatDigitCombo) {
       return NextResponse.json({ matches: [], checkedGames: 0, error: 'Please enter at least 1 valid ticket number.' }, { status: 400 });
     }
 
@@ -60,7 +66,7 @@ export async function GET(req: NextRequest) {
         Game.find(gameQuery)
           .select('_id name slug stateSlug lastDrawDate numbers powerBall jackpot')
           .sort({ lastDrawDate: -1 })
-          .limit(35)
+          .limit(120)
           .lean(),
         State.find().select('slug name country').lean(),
       ]);
@@ -73,28 +79,51 @@ export async function GET(req: NextRequest) {
         ? await Result.find({ gameId: { $in: gameIds } })
             .select('gameId date numbers powerBall jackpot')
             .sort({ date: -1 })
-            .limit(900)
+            .limit(1500)
             .lean()
         : [];
 
       const pbNumeric = /^\d+$/.test(pbParam) ? parseInt(pbParam, 10) : null;
       const hits: any[] = [];
+      const minRequiredMatches = userNums.length === 1 ? 1 : 2;
 
       for (const r of recentResults as any[]) {
         const g = gameMap.get(String(r.gameId));
         if (!g) continue;
-        const drawMain = (r.numbers || [])
-          .filter((x: any) => /^\d+$/.test(String(x).trim()))
-          .map((x: any) => parseInt(String(x).trim(), 10));
+        const rawTokens = (r.numbers || []).map((x: any) => String(x).trim());
+
+        // Check Pick 2/3/4/5 positional straight or box match when user enters e.g. "482" or "7391"
+        const isPositionalDigitGame =
+          isConcatDigitCombo &&
+          rawTokens.length === concatDigits.length &&
+          rawTokens.every((tok: string) => /^\d$/.test(tok));
+
+        let straightHit = false;
+        let boxHit = false;
+        if (isPositionalDigitGame) {
+          straightHit = rawTokens.join('') === cleanInput;
+          boxHit = !straightHit && [...rawTokens].sort().join('') === sortedConcatDigits;
+        }
+
+        const drawMain = rawTokens
+          .filter((x: string) => /^\d+$/.test(x))
+          .map((x: string) => parseInt(x, 10));
 
         const matchedMain = userNums.filter((n) => drawMain.includes(n));
-        const drawPb = r.powerBall && /^\d+$/.test(String(r.powerBall).trim())
-          ? parseInt(String(r.powerBall).trim(), 10)
-          : null;
-        const matchedPb = pbNumeric !== null && drawPb !== null && pbNumeric === drawPb;
+        const drawBonusNums = extractCleanBonusTokens(r.powerBall)
+          .filter((t) => /^\d+$/.test(t))
+          .map((t) => parseInt(t, 10));
+        const matchedPb = pbNumeric !== null && drawBonusNums.includes(pbNumeric);
 
-        if (matchedMain.length >= 2 || (matchedMain.length >= 1 && matchedPb)) {
+        if (straightHit || boxHit || matchedMain.length >= minRequiredMatches || (matchedMain.length >= 1 && matchedPb)) {
           const st = stateMap.get(g.stateSlug);
+          const matchType = straightHit ? 'STRAIGHT' : boxHit ? 'BOX' : 'BALL_MATCH';
+          const score = straightHit
+            ? 100
+            : boxHit
+            ? 70
+            : matchedMain.length * 10 + (matchedPb ? 5 : 0);
+
           hits.push({
             gameName: g.name,
             gameSlug: g.slug,
@@ -102,13 +131,14 @@ export async function GET(req: NextRequest) {
             stateName: st?.name || g.stateSlug.toUpperCase(),
             country: st?.country || 'US',
             date: r.date,
-            numbers: r.numbers,
-            powerBall: r.powerBall || '',
+            numbers: rawTokens,
+            powerBall: extractCleanBonusTokens(r.powerBall).join(', '),
             jackpot: cleanJackpot(r.jackpot || g.jackpot),
-            matchedMainCount: matchedMain.length,
-            matchedMainNumbers: matchedMain,
+            matchedMainCount: straightHit || boxHit ? concatDigits.length : matchedMain.length,
+            matchedMainNumbers: straightHit || boxHit ? concatDigits.map((d) => parseInt(d, 10)) : matchedMain,
             matchedPowerBall: matchedPb,
-            score: matchedMain.length * 10 + (matchedPb ? 5 : 0),
+            matchType,
+            score,
           });
         }
       }
@@ -119,7 +149,7 @@ export async function GET(req: NextRequest) {
         query: q || 'All Schemes',
         checkedGames: matchedGames.length,
         checkedDraws: recentResults.length,
-        matches: hits.slice(0, 60),
+        matches: hits.slice(0, 80),
       });
     } catch (err: any) {
       return NextResponse.json({ matches: [], error: err.message || 'Search unavailable' }, { status: 500 });

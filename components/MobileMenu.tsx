@@ -50,6 +50,12 @@ export default function MobileMenu() {
               <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
               Live Results
             </Link>
+            <Link href="/yesterday-results" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+              Yesterday&apos;s Results
+            </Link>
+            <Link href="/calculator" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+              Tax Calculator
+            </Link>
             <Link href="/?country=US#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               USA States
             </Link>

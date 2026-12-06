@@ -4,9 +4,12 @@ import connectToDatabase from '@/lib/db';
 import State from '@/models/State';
 import Game from '@/models/Game';
 import { estimateCashOptionLabel } from '@/lib/gamePayoutsAndSchedule';
+import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
+import { getNextDrawBadge } from '@/lib/drawScheduleUtils';
 import SchemeSearchBar from '@/components/SchemeSearchBar';
 import HomeStatesGrid from '@/components/HomeStatesGrid';
 import HomeSeoContent from '@/components/HomeSeoContent';
+import MyFavoritesBar from '@/components/MyFavoritesBar';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 import InFeedAd from '@/components/ads/InFeedAd';
@@ -166,7 +169,10 @@ async function getTopJackpots() {
         state: 'ca',
         ...formatJackpot(powerball, '$450'),
         cashLabel: estimateCashOptionLabel(powerball?.jackpot) || 'Official Multi-State Jackpot',
-        lastDraw: formatDate(powerball?.lastDrawDate)
+        lastDraw: formatDate(powerball?.lastDrawDate),
+        numbers: ((powerball as any)?.numbers || []).map(String),
+        bonusTokens: extractCleanBonusTokens((powerball as any)?.powerBall || (powerball as any)?.bonusBall),
+        drawBadge: getNextDrawBadge('powerball'),
       },
       {
         name: 'Mega Millions',
@@ -174,7 +180,10 @@ async function getTopJackpots() {
         state: 'ca',
         ...formatJackpot(mega, '$325'),
         cashLabel: estimateCashOptionLabel(mega?.jackpot) || 'Official Multi-State Jackpot',
-        lastDraw: formatDate(mega?.lastDrawDate)
+        lastDraw: formatDate(mega?.lastDrawDate),
+        numbers: ((mega as any)?.numbers || []).map(String),
+        bonusTokens: extractCleanBonusTokens((mega as any)?.powerBall || (mega as any)?.bonusBall),
+        drawBadge: getNextDrawBadge('mega-millions'),
       },
       {
         name: 'Lotto Max',
@@ -182,15 +191,18 @@ async function getTopJackpots() {
         state: 'on',
         ...formatJackpot(lottomax, '$70'),
         cashLabel: 'Tax-Free Canadian National Jackpot',
-        lastDraw: formatDate(lottomax?.lastDrawDate)
+        lastDraw: formatDate(lottomax?.lastDrawDate),
+        numbers: ((lottomax as any)?.numbers || []).map(String),
+        bonusTokens: extractCleanBonusTokens((lottomax as any)?.powerBall || (lottomax as any)?.bonusBall),
+        drawBadge: getNextDrawBadge('lotto-max'),
       },
     ];
   } catch (error) {
     console.error("Failed to fetch jackpots", error);
     return [
-      { name: 'Powerball', slug: 'powerball', state: 'ca', price: '$450', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live' },
-      { name: 'Mega Millions', slug: 'mega-millions', state: 'ca', price: '$325', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live' },
-      { name: 'Lotto Max', slug: 'lotto-max', state: 'on', price: '$70', highlight: 'Million', cashLabel: 'Tax-Free Canadian National Jackpot', lastDraw: 'Updated Live' },
+      { name: 'Powerball', slug: 'powerball', state: 'ca', price: '$450', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live', numbers: [], bonusTokens: [], drawBadge: getNextDrawBadge('powerball') },
+      { name: 'Mega Millions', slug: 'mega-millions', state: 'ca', price: '$325', highlight: 'Million', cashLabel: 'Official Multi-State Jackpot', lastDraw: 'Updated Live', numbers: [], bonusTokens: [], drawBadge: getNextDrawBadge('mega-millions') },
+      { name: 'Lotto Max', slug: 'lotto-max', state: 'on', price: '$70', highlight: 'Million', cashLabel: 'Tax-Free Canadian National Jackpot', lastDraw: 'Updated Live', numbers: [], bonusTokens: [], drawBadge: getNextDrawBadge('lotto-max') },
     ];
   }
 }
@@ -363,31 +375,80 @@ export default async function Home() {
       <section id="jackpots" className="container mx-auto px-4 -mt-12 relative z-10 mb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {jackpotGames.map((game, i) => (
-              <div key={game.name} className={`premium-card p-8 ${i === 0 ? 'bg-[#0f172a] border-white/10' : 'bg-white'}`}>
-                <div className="flex justify-between items-start mb-6">
-                  <span className={`font-black text-sm uppercase tracking-wider ${i === 0 ? 'text-slate-400' : 'text-slate-500'}`}>{game.name}</span>
-                  <span className={`${i === 0 ? 'bg-amber-500/20 text-amber-500' : 'bg-amber-100 text-amber-700'} text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-widest`}>
-                    Next Draw Today
-                  </span>
-                </div>
-                <div className={`text-4xl font-black tracking-tighter mb-2 ${i === 0 ? 'text-white' : 'text-slate-900'}`}>
-                  {game.price} {game.highlight && <span className="text-[#f59e0b]">{game.highlight}</span>}
-                </div>
-                <div className={`text-sm font-medium mb-8 ${i === 0 ? 'text-slate-400' : 'text-slate-500'}`}>{game.cashLabel}</div>
-
-                <div className={`pt-6 border-t ${i === 0 ? 'border-white/5' : 'border-slate-100'} flex justify-between items-center`}>
-                  <div className="flex flex-col">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase">Last Draw</span>
-                    <span className={`text-sm font-bold ${i === 0 ? 'text-white' : 'text-slate-700'}`}>{game.lastDraw}</span>
+              <div key={game.name} className={`premium-card p-6 sm:p-8 flex flex-col justify-between ${i === 0 ? 'bg-[#0f172a] border-white/10' : 'bg-white'}`}>
+                <div>
+                  <div className="flex flex-wrap justify-between items-start gap-2 mb-5">
+                    <span className={`font-black text-sm uppercase tracking-wider ${i === 0 ? 'text-slate-300' : 'text-slate-600'}`}>{game.name}</span>
+                    <span className={`${i === 0 ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-800'} text-[10px] px-2.5 py-1 rounded-lg font-black uppercase tracking-wider`}>
+                      {game.drawBadge}
+                    </span>
                   </div>
-                  <Link href={`/results/${game.state}/${game.slug}`} className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${i === 0 ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-slate-100 text-slate-900 hover:bg-[#0f172a] hover:text-white'}`}>
-                    <ArrowRight size={20} />
-                  </Link>
+                  <div className={`text-4xl font-black tracking-tighter mb-1.5 ${i === 0 ? 'text-white' : 'text-slate-900'}`}>
+                    {game.price} {game.highlight && <span className="text-[#f59e0b]">{game.highlight}</span>}
+                  </div>
+                  <div className={`text-xs sm:text-sm font-medium mb-5 ${i === 0 ? 'text-slate-400' : 'text-slate-500'}`}>{game.cashLabel}</div>
+
+                  {game.numbers && game.numbers.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-6" aria-label={`Latest ${game.name} winning numbers`}>
+                      {game.numbers.map((num: string, nIdx: number) => (
+                        <span
+                          key={`${game.slug}-hero-n-${nIdx}`}
+                          className={`w-8 h-8 rounded-full text-xs font-black flex items-center justify-center border ${
+                            i === 0
+                              ? 'bg-white/10 border-white/20 text-white'
+                              : 'bg-slate-50 border-slate-200 text-[#0f172a]'
+                          }`}
+                        >
+                          {num}
+                        </span>
+                      ))}
+                      {game.bonusTokens && game.bonusTokens.map((b: string, bIdx: number) => (
+                        <span
+                          key={`${game.slug}-hero-b-${bIdx}`}
+                          className="w-8 h-8 rounded-full bg-red-600 text-white text-xs font-black flex items-center justify-center shadow-xs"
+                        >
+                          {b}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className={`pt-5 border-t ${i === 0 ? 'border-white/10' : 'border-slate-100'} flex justify-between items-center gap-2`}>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Last Draw</span>
+                    <span className={`text-xs sm:text-sm font-bold ${i === 0 ? 'text-white' : 'text-slate-700'}`}>{game.lastDraw}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/results/${game.state}/${game.slug}/chart`}
+                      prefetch={false}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-colors ${i === 0 ? 'bg-white/10 text-slate-200 hover:bg-white/20' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                    >
+                      Chart
+                    </Link>
+                    <Link
+                      href="/calculator"
+                      prefetch={false}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-colors ${i === 0 ? 'bg-white/10 text-amber-400 hover:bg-white/20' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
+                    >
+                      Tax
+                    </Link>
+                    <Link
+                      href={`/results/${game.state}/${game.slug}`}
+                      aria-label={`View full ${game.name} results`}
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${i === 0 ? 'bg-[#f59e0b] text-[#0f172a] hover:bg-amber-400' : 'bg-slate-100 text-slate-900 hover:bg-[#0f172a] hover:text-white'}`}
+                    >
+                      <ArrowRight size={17} />
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
       </section>
+
+      <MyFavoritesBar />
 
       {/* High-Impact Top Before Content Ad */}
       <div className="container mx-auto px-4 -mt-10 mb-12 max-w-5xl">

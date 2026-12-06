@@ -7,6 +7,9 @@ import LotteryChartNavigation from '@/components/LotteryChartNavigation';
 import GameSubNav from '@/components/GameSubNav';
 import RecentDrawsSummary from '@/components/RecentDrawsSummary';
 import GameStatsSummary from '@/components/GameStatsSummary';
+import SaveGameButton from '@/components/SaveGameButton';
+import LiveDrawAutoRefresh from '@/components/LiveDrawAutoRefresh';
+import JackpotTaxCalculator from '@/components/JackpotTaxCalculator';
 import MultiplexAd from '@/components/ads/MultiplexAd';
 import SidebarAd from '@/components/ads/SidebarAd';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
@@ -405,6 +408,21 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                             <span className="text-sm font-black uppercase tracking-widest">Jackpot: {cleanJackpot(game.jackpot) || 'Pending'}</span>
                         </div>
                     </div>
+
+                    {/* Favorite Pin, Standing Ticket Checker & Live Auto-Refresh */}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <SaveGameButton
+                            stateSlug={state.slug}
+                            gameSlug={game.slug}
+                            stateName={state.name}
+                            gameName={game.name}
+                            latestNumbers={(game.numbers || []).filter((n: string) => n && n.trim().length > 0 && !/^official$/i.test(n.trim()))}
+                            latestBonusTokens={bonusTokens}
+                            jackpot={cleanJackpot(game.jackpot)}
+                            drawDateStr={formattedLastDraw}
+                        />
+                        <LiveDrawAutoRefresh />
+                    </div>
                 </div>
 
                 {/* Latest Result Hero Card - Instant Pure SSR LCP Card */}
@@ -617,6 +635,17 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                             </table>
                         </div>
                     </section>
+
+                    {/* Interactive After-Tax Cash & Annuity Payout Calculator */}
+                    <div className="mb-10">
+                        <JackpotTaxCalculator
+                            defaultPrize={cleanJackpot(game.jackpot) || undefined}
+                            defaultStateSlug={state.slug}
+                            gameName={game.name}
+                            country={(state as any).country}
+                            showStateSelector={true}
+                        />
+                    </div>
 
                     {/* State-Specific Claim & Tax Rules Guide (High E-E-A-T Unique Content) */}
                     <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">

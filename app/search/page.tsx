@@ -4,6 +4,7 @@ import Game from '@/models/Game';
 import State from '@/models/State';
 import { cleanJackpot } from '@/lib/getGameData';
 import { buildSchemeSearchRegexes, SCHEME_DIRECTORY } from '@/lib/lotterySchemes';
+import { getAvailableDrawDates, getResultsByDate, getYesterdayUtcDateStr, DateDrawItem } from '@/lib/resultsByDate';
 import SearchHubClient from '@/components/SearchHubClient';
 import BeforeContentAd from '@/components/ads/BeforeContentAd';
 import SidebarAd from '@/components/ads/SidebarAd';
@@ -11,9 +12,10 @@ import MultiplexAd from '@/components/ads/MultiplexAd';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string }> }): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string; date?: string }> }): Promise<Metadata> {
   const sp = await searchParams;
   const q = (sp.q || '').trim();
+  const hasDateParam = Boolean((sp.date || '').trim());
   const title = q
     ? `${q} Lottery Search Results & Winning Numbers (2026)`
     : 'Lottery Search Engine & Check Winning Numbers Archive (2026)';
@@ -25,7 +27,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title,
     description,
     alternates: { canonical: 'https://allusalottery.com/search' },
-    robots: q ? { index: false, follow: true } : { index: true, follow: true },
+    robots: q || hasDateParam ? { index: false, follow: true } : { index: true, follow: true },
     keywords: [
       'lottery search engine',
       'check my lottery numbers',
@@ -52,10 +54,24 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string }> }) {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; tab?: string; date?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q || '').trim();
-  const initialTab: 'scheme' | 'check' = sp.tab === 'check' ? 'check' : 'scheme';
+  const initialTab: 'scheme' | 'check' | 'date' =
+    sp.tab === 'check' ? 'check' : sp.tab === 'date' ? 'date' : 'scheme';
+  const rawDate = (sp.date || '').trim();
+  const validDateParam = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+  const availableDates = await getAvailableDrawDates(45);
+  let activeDate = validDateParam || getYesterdayUtcDateStr();
+  let initialDateDraws: DateDrawItem[] = [];
+
+  if (initialTab === 'date') {
+    initialDateDraws = await getResultsByDate(activeDate, { deduplicateMultiState: true, limit: 180 });
+    if (initialDateDraws.length === 0 && !validDateParam && availableDates.length > 0) {
+      activeDate = availableDates[0];
+      initialDateDraws = await getResultsByDate(activeDate, { deduplicateMultiState: true, limit: 180 });
+    }
+  }
 
   let initialSpotlight: any[] = [];
   let initialGames: any[] = [];
@@ -177,6 +193,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             initialSpotlight={initialSpotlight}
             initialGames={initialGames.slice(0, 48)}
             initialSchemes={initialSchemes}
+            initialDate={activeDate}
+            availableDates={availableDates}
+            initialDateDraws={initialDateDraws}
           />
           <MultiplexAd />
         </main>

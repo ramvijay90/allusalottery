@@ -99,6 +99,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.95,
     },
     {
+      url: `${baseUrl}/yesterday-results`,
+      lastModified: latestGlobalDraw,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/calculator`,
+      lastModified: STATIC_RELEASE_DATE,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/schedule`,
       lastModified: STATIC_RELEASE_DATE,
       changeFrequency: 'weekly',

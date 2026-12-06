@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, CheckCircle2, Sparkles, ArrowRight, BarChart3, Clock, Wand2, Loader2, Layers } from 'lucide-react';
+import { Search, CheckCircle2, Sparkles, ArrowRight, BarChart3, Clock, Wand2, Loader2, Layers, Calendar } from 'lucide-react';
 import NavActionLink from '@/components/NavActionLink';
+import SmartDatePicker from '@/components/SmartDatePicker';
+import type { DateDrawItem } from '@/lib/resultsByDate';
 
 interface SearchResultItem {
   name: string;
@@ -40,14 +42,18 @@ interface NumberMatchItem {
   matchedMainCount: number;
   matchedMainNumbers: number[];
   matchedPowerBall: boolean;
+  matchType?: 'STRAIGHT' | 'BOX' | 'BALL_MATCH';
 }
 
 interface SearchHubClientProps {
   initialQuery: string;
-  initialTab: 'scheme' | 'check';
+  initialTab: 'scheme' | 'check' | 'date';
   initialSpotlight: SearchResultItem[];
   initialGames: SearchResultItem[];
   initialSchemes: SchemeDirectoryCard[];
+  initialDate?: string;
+  availableDates?: string[];
+  initialDateDraws?: DateDrawItem[];
 }
 
 export default function SearchHubClient({
@@ -56,9 +62,12 @@ export default function SearchHubClient({
   initialSpotlight,
   initialGames,
   initialSchemes,
+  initialDate = '',
+  availableDates = [],
+  initialDateDraws = [],
 }: SearchHubClientProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'scheme' | 'check'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'scheme' | 'check' | 'date'>(initialTab);
   const [query, setQuery] = useState(initialQuery);
   const [spotlight, setSpotlight] = useState<SearchResultItem[]>(initialSpotlight);
   const [games, setGames] = useState<SearchResultItem[]>(initialGames);
@@ -74,12 +83,32 @@ export default function SearchHubClient({
   const [checkError, setCheckError] = useState('');
   const [checkLoading, setCheckLoading] = useState(false);
 
+  // Date Explorer state
+  const [selectedDate, setSelectedDate] = useState(initialDate || availableDates[0] || '');
+  const [dateDraws, setDateDraws] = useState<DateDrawItem[]>(initialDateDraws);
+  const [dateLoading, setDateLoading] = useState(false);
+
   useEffect(() => {
     setQuery(initialQuery);
     setSpotlight(initialSpotlight);
     setGames(initialGames);
     setSchemes(initialSchemes);
   }, [initialQuery, initialSpotlight, initialGames, initialSchemes]);
+
+  const handleSelectDate = async (dateStr: string) => {
+    setSelectedDate(dateStr);
+    setDateLoading(true);
+    try {
+      router.replace(`/search?tab=date&date=${encodeURIComponent(dateStr)}`, { scroll: false });
+      const res = await fetch(`/api/results-by-date?date=${encodeURIComponent(dateStr)}`);
+      const data = await res.json();
+      setDateDraws(Array.isArray(data?.draws) ? data.draws : []);
+    } catch {
+      setDateDraws([]);
+    } finally {
+      setDateLoading(false);
+    }
+  };
 
   const runSchemeSearch = async (term: string) => {
     setLoading(true);
@@ -148,7 +177,7 @@ export default function SearchHubClient({
         <button
           type="button"
           onClick={() => setActiveTab('check')}
-          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
+          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 cursor-pointer ${
             activeTab === 'check'
               ? 'bg-[#0f172a] text-[#f59e0b] shadow-md'
               : 'text-slate-600 hover:text-slate-900'
@@ -156,6 +185,23 @@ export default function SearchHubClient({
         >
           <CheckCircle2 size={16} />
           <span>Check My Numbers Across History</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('date');
+            if (dateDraws.length === 0 && (selectedDate || availableDates[0])) {
+              handleSelectDate(selectedDate || availableDates[0]);
+            }
+          }}
+          className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 cursor-pointer ${
+            activeTab === 'date'
+              ? 'bg-[#0f172a] text-[#f59e0b] shadow-md'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Calendar size={16} />
+          <span>By Draw Date</span>
         </button>
       </div>
 
@@ -385,14 +431,14 @@ export default function SearchHubClient({
             <form onSubmit={handleNumberCheck} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-5">
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
-                  Your Main Numbers (comma or space separated)
+                  Main Numbers OR Pick 3 / Pick 4 Digits
                 </label>
                 <input
                   type="text"
                   aria-label="Your Main Numbers"
                   value={checkNumbersInput}
                   onChange={(e) => setCheckNumbersInput(e.target.value)}
-                  placeholder="e.g. 23, 43, 57, 58, 68"
+                  placeholder="e.g. 23, 43, 57, 58, 68 or 482"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#f59e0b]/50"
                 />
               </div>
@@ -449,12 +495,12 @@ export default function SearchHubClient({
               <div className="text-xs font-bold text-slate-500">
                 Scanned <strong>{checkedMeta.checkedDraws}</strong> historical draws across{' '}
                 <strong>{checkedMeta.checkedGames}</strong> matching games — found{' '}
-                <strong>{checkResults.length}</strong> multi-number matches (2+ hits or ball + bonus):
+                <strong>{checkResults.length}</strong> matches (supports Pick 2/3/4/5 STRAIGHT &amp; BOX + multi-ball hits):
               </div>
 
               {checkResults.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center text-sm font-bold text-slate-500">
-                  No 2+ number matches found across recent stored draws for those digits.
+                  No matching draws found across recent stored history for those digits.
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -466,8 +512,18 @@ export default function SearchHubClient({
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           <span className="font-black text-slate-900 text-sm">{hit.stateName} {hit.gameName}</span>
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
-                            Matched {hit.matchedMainCount}{hit.matchedPowerBall ? ' + Bonus' : ''}
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${
+                            hit.matchType === 'STRAIGHT'
+                              ? 'bg-emerald-600 text-white'
+                              : hit.matchType === 'BOX'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}>
+                            {hit.matchType === 'STRAIGHT'
+                              ? 'STRAIGHT MATCH!'
+                              : hit.matchType === 'BOX'
+                              ? 'BOX MATCH'
+                              : `Matched ${hit.matchedMainCount}${hit.matchedPowerBall ? ' + Bonus' : ''}`}
                           </span>
                           <span className="text-xs font-bold text-slate-400">
                             {new Date(hit.date).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })}
@@ -514,6 +570,109 @@ export default function SearchHubClient({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB 3: SEARCH BY DRAW DATE (Smart Calendar + Verified Date Archive) */}
+      {activeTab === 'date' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-4 space-y-4">
+            <SmartDatePicker
+              availableDates={availableDates}
+              selectedDate={selectedDate}
+              onSelectDate={handleSelectDate}
+            />
+            <Link
+              href="/yesterday-results"
+              prefetch={false}
+              className="flex items-center justify-between p-4 rounded-2xl bg-[#0f172a] text-white text-xs font-black hover:bg-slate-800 transition-colors"
+            >
+              <span>Dedicated Yesterday&apos;s Results Hub</span>
+              <ArrowRight size={14} className="text-[#f59e0b]" />
+            </Link>
+          </div>
+
+          <div className="lg:col-span-8 space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex items-center justify-between gap-2">
+              <span className="text-sm font-black text-[#0f172a]">
+                Draw Results for {selectedDate || 'Selected Date'}
+              </span>
+              <span className="text-xs font-bold text-slate-500">
+                {dateLoading ? 'Loading...' : `${dateDraws.length} Verified Draws`}
+              </span>
+            </div>
+
+            {dateLoading ? (
+              <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-sm font-bold text-slate-500 flex items-center justify-center gap-2">
+                <Loader2 size={18} className="animate-spin text-[#f59e0b]" />
+                <span>Loading verified draws for {selectedDate}...</span>
+              </div>
+            ) : dateDraws.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm font-bold text-slate-500">
+                No draws recorded for {selectedDate}. Select any highlighted amber date on the calendar.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {dateDraws.map((draw, dIdx) => (
+                  <div
+                    key={`${draw.stateSlug}-${draw.gameSlug}-${dIdx}`}
+                    className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#f59e0b]">
+                          {draw.stateName} • {draw.country}
+                        </span>
+                        <h3 className="text-base font-black text-[#0f172a]">
+                          <Link
+                            href={`/results/${draw.stateSlug}/${draw.gameSlug}`}
+                            prefetch={false}
+                            className="hover:text-[#f59e0b]"
+                          >
+                            {draw.gameName}
+                          </Link>
+                        </h3>
+                      </div>
+                      {draw.jackpot && (
+                        <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-black">
+                          {draw.jackpot}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {draw.numbers.map((num, nIdx) => (
+                        <span
+                          key={nIdx}
+                          className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 text-[#0f172a] font-black text-xs flex items-center justify-center"
+                        >
+                          {num}
+                        </span>
+                      ))}
+                      {draw.bonusTokens.map((b, bIdx) => (
+                        <span
+                          key={`b-${bIdx}`}
+                          className="w-8 h-8 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center"
+                        >
+                          {b}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex justify-end pt-2 border-t border-slate-100">
+                      <Link
+                        href={`/results/${draw.stateSlug}/${draw.gameSlug}`}
+                        prefetch={false}
+                        className="text-xs font-black text-[#0f172a] hover:text-[#f59e0b]"
+                      >
+                        Full Payouts &amp; History &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

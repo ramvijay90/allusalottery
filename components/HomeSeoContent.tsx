@@ -270,6 +270,20 @@ export default function HomeSeoContent() {
                 Horoscope Zodiac
               </Link>
               <Link
+                href="/yesterday-results"
+                prefetch={false}
+                className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-all"
+              >
+                Yesterday&apos;s Draws
+              </Link>
+              <Link
+                href="/calculator"
+                prefetch={false}
+                className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold transition-all"
+              >
+                Tax Calculator
+              </Link>
+              <Link
                 href="/schedule"
                 prefetch={false}
                 className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all"
