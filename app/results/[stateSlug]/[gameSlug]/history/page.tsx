@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
     const hasNumbers = Array.isArray(data.game.numbers) && data.game.numbers.length > 0;
     const lastDrawMs = data.game.lastDrawDate ? new Date(data.game.lastDrawDate).getTime() : 0;
     const isActiveDraw = hasNumbers && lastDrawMs >= Date.now() - 60 * 24 * 60 * 60 * 1000;
-    const canIndex = isActiveDraw && shouldIndexGameSubtabs(resolvedState, resolvedGame);
+    const hasSufficientArchive = Array.isArray(data.history) && data.history.length >= 3;
+    const canIndex = isActiveDraw && hasSufficientArchive && shouldIndexGameSubtabs(resolvedState, resolvedGame);
 
     return {
         title,

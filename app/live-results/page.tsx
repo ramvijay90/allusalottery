@@ -13,6 +13,7 @@ import ChartImagePreview from '@/components/ChartImagePreview';
 import NavActionLink from '@/components/NavActionLink';
 import LiveDrawAutoRefresh from '@/components/LiveDrawAutoRefresh';
 import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
+import { shouldIndexGameHub } from '@/lib/seoIndexing';
 
 function cleanJackpot(jackpotStr?: string): string {
   if (!jackpotStr) return '';
@@ -169,13 +170,15 @@ async function getLiveResults() {
     try {
         await connectToDatabase();
         
-        // Fetch games that actually have numbers recorded, sorted by latest draw date
-        // Limit to 40 games to keep the feed punchy but comprehensive
-        const games = await Game.find({ numbers: { $not: { $size: 0 } } })
+        // Fetch recently updated games and deduplicate shared multi-state draws so /live-results stays punchy & unique
+        const rawGames = await Game.find({ numbers: { $not: { $size: 0 } } })
                                 .select('name slug stateSlug lastDrawDate jackpot numbers powerBall bonusBall')
                                 .sort({ lastDrawDate: -1, updatedAt: -1 })
-                                .limit(40)
+                                .limit(140)
                                 .lean();
+        const games = (rawGames as any[])
+            .filter((g) => shouldIndexGameHub(g.stateSlug, g.slug))
+            .slice(0, 40);
                                 
         // To display the State Name properly, we need to populate state information
         // In this architecture, Game only stores stateSlug, so we fetch States separately

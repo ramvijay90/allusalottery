@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cleanJackpot } from '@/lib/getGameData';
+import { shouldIndexGameHub } from '@/lib/seoIndexing';
 
 export interface RecentDrawSummaryItem {
   date?: string | Date;
@@ -43,6 +44,8 @@ export default function RecentDrawsSummary({
         {showArchiveLink && (
           <Link
             href={`/results/${stateSlug}/${gameSlug}/history`}
+            rel={shouldIndexGameHub(stateSlug, gameSlug) ? undefined : 'nofollow'}
+            prefetch={false}
             className="text-xs font-extrabold text-amber-700 hover:text-amber-900 underline underline-offset-4"
           >
             View All Past Winning Numbers &rarr;

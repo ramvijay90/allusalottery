@@ -19,6 +19,7 @@ import { getGameData, resolveAliases, cleanJackpot } from '@/lib/getGameData';
 import { extractCleanBonusTokens } from '@/lib/lotteryStatistics';
 import { buildGameKeywords, formatDrawSummaryLine, getCountryKeywordBundle } from '@/lib/seoKeywords';
 import { estimateCashOptionLabel, getGamePayoutAndSchedule } from '@/lib/gamePayoutsAndSchedule';
+import { shouldIndexGameHub } from '@/lib/seoIndexing';
 import { triggerBackgroundStateSync } from '@/lib/autoSyncTrigger';
 
 // Cache responses for 1 minute (ISR) to keep live draws fresh and server CPU near 0
@@ -117,6 +118,8 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
 
     const lastDrawMs = data.game.lastDrawDate ? new Date(data.game.lastDrawDate).getTime() : 0;
     const isActiveDraw = hasNumbers && lastDrawMs >= Date.now() - 60 * 24 * 60 * 60 * 1000;
+    const hasSufficientArchive = Array.isArray(data.history) && data.history.length >= 3;
+    const canIndexGame = isActiveDraw && hasSufficientArchive && shouldIndexGameHub(resolvedState, resolvedGame);
 
     return {
         title,
@@ -124,7 +127,7 @@ export async function generateMetadata({ params }: { params: Promise<{ stateSlug
         alternates: {
             canonical: canonicalUrl,
         },
-        robots: isActiveDraw
+        robots: canIndexGame
             ? { index: true, follow: true }
             : { index: false, follow: true },
         keywords: [
@@ -534,7 +537,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                     stateSlug={state.slug}
                     gameSlug={game.slug}
                     history={history}
-                    maxItems={5}
+                    maxItems={10}
                     showArchiveLink={true}
                 />
 
@@ -599,6 +602,8 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                                                 <Link
                                                     key={rv.slug}
                                                     href={targetHref}
+                                                    rel={siblingSlugSet.has(rv.slug.toLowerCase()) && shouldIndexGameHub(state.slug, rv.slug) ? undefined : 'nofollow'}
+                                                    prefetch={false}
                                                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black transition-colors"
                                                 >
                                                     <span>{rv.label}</span>
@@ -718,7 +723,16 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
 
                         <div className="text-slate-600 text-sm leading-relaxed space-y-3 pt-2">
                             <p>
-                                When you play <strong>{game.name}</strong> in {state.name}, drawings are conducted under strict regulatory supervision. Always sign the back of your paper ticket immediately upon purchase to establish legal ownership before claiming.
+                                <strong>{state.name} {game.name} Overview &amp; Draw Archive:</strong>{' '}
+                                {game.name} is drawn on a <strong>{payoutInfo.drawDaysTime}</strong> schedule
+                                {payoutInfo.overallOdds ? <> with overall odds of winning any prize at <strong>{payoutInfo.overallOdds}</strong></> : ''}.{' '}
+                                Our archive tracks <strong>{history.length} verified draws</strong> for {state.name} {game.name}
+                                {history.length > 1 && history[history.length - 1]?.date ? (
+                                    <> spanning back to {new Date(history[history.length - 1].date).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })}</>
+                                ) : ''}, with top prize tiers listed at <strong>{payoutInfo.tiers[0]?.prize || 'official commission jackpot levels'}</strong>.
+                            </p>
+                            <p>
+                                When you play <strong>{game.name}</strong> in {state.name}, drawings are conducted under strict regulatory supervision ({stateDetails.stateTaxRate} statutory state withholding; {stateDetails.claimPeriod} claim window). Always sign the back of your paper ticket immediately upon purchase to establish legal ownership before claiming.
                             </p>
                         </div>
                     </div>
@@ -747,6 +761,7 @@ export default async function GamePage({ params }: { params: Promise<{ stateSlug
                                     <Link 
                                         key={sib.slug} 
                                         href={`/results/${state.slug}/${sib.slug}`}
+                                        rel={shouldIndexGameHub(state.slug, sib.slug) ? undefined : 'nofollow'}
                                         prefetch={false}
                                         className="group p-4 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition-all hover:shadow-md flex flex-col justify-between"
                                     >

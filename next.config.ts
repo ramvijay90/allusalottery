@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_WORDPRESS_REDIRECTS } from "./lib/legacyRedirects";
 
 const nextConfig: NextConfig = {
   compress: true, // Native equivalent of WP Rocket Enable Compression (GZIP/Brotli)
@@ -102,20 +103,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: '/advanced-lottery-number-generator-board-lucky-number(/?)',
-        destination: '/lucky-number-generator',
-        permanent: true, // 301 redirect for SEO
-      },
-      {
-        source: '/custom-lottery-luck-number-generator-create-own-lottery(/?)',
-        destination: '/lucky-number-generator',
-        permanent: true,
-      },
-      // Clean up legacy WordPress /tag/ and /category/ URLs crawled by Googlebot
+      // 447 exact legacy WordPress URLs from RankMath sitemaps -> active 200-OK Next.js pages
+      ...LEGACY_WORDPRESS_REDIRECTS,
+      // Clean up legacy WordPress /tag/, /category/, /author/, and /feed URLs crawled by Googlebot
       {
         source: '/category/uk-and-europe-lotto-lucky-generator(/?)',
-        destination: '/lucky-number-generator',
+        destination: '/lucky-number-generator/euro-millions',
         permanent: true,
       },
       {
@@ -129,17 +122,15 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/author/:slug*',
+        destination: '/about',
+        permanent: true,
+      },
+      {
         source: '/:slug*/feed(/?)',
         destination: '/:slug*',
         permanent: true,
       },
-      // You can add limitless regex patterns here to catch old WordPress paths!
-      // Example: migrating /florida/fantasy-5/ to /results/fl/fantasy-5
-      // {
-      //   source: '/:state/:game', // WP Structure
-      //   destination: '/results/:state/:game', // Next.js Structure
-      //   permanent: true,
-      // }
     ];
   },
   async rewrites() {

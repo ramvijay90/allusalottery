@@ -1,4 +1,4 @@
-import { resolveAliases } from '@/lib/getGameData';
+import { resolveAliases } from '@/lib/slugAliases';
 
 /**
  * Canonical primary state for shared multi-jurisdiction lotteries.
@@ -27,6 +27,7 @@ const SHARED_MULTI_STATE_PRIMARY: Record<string, string> = {
   'eurodreams': 'eu',
   'uk-lotto': 'uk',
   'thunderball': 'uk',
+  'lotto-hotpicks': 'uk',
   // Australia shared national The Lott draws
   'powerball-australia': 'au-nsw',
   'oz-lotto': 'au-nsw',
@@ -36,13 +37,40 @@ const SHARED_MULTI_STATE_PRIMARY: Record<string, string> = {
   'millionaire-medley': 'au-nsw',
 };
 
+const SECONDARY_STATE_HUBS = new Set(['uk-eng', 'uk-sct', 'uk-wls', 'uk-nir', 'de-by']);
+
+/** Returns true for primary State / Province / Country hubs submitted to sitemap. */
+export function shouldIndexStateHub(stateSlug: string): boolean {
+  const { resolvedState } = resolveAliases(stateSlug, '');
+  return !SECONDARY_STATE_HUBS.has(resolvedState);
+}
+
 /**
- * Returns true when a game's /chart and /history routes should be indexed and
- * submitted to sitemap.xml. Prevents indexing 45 duplicate Powerball/Mega Millions
- * subtabs while indexing every unique local state/country game sitewide.
+ * Shared canonical indexing guard for BOTH game landing pages (/results/[state]/[game])
+ * and subtabs (/chart, /history). Prevents ~280 duplicate secondary state copies
+ * (e.g. tx/powerball, qc/lotto-max, bc/daily-grand) from bloating sitemap.xml
+ * and diluting domain-wide crawl/indexing quality.
  */
-export function shouldIndexGameSubtabs(stateSlug: string, gameSlug: string): boolean {
+export function shouldIndexGameHub(stateSlug: string, gameSlug: string): boolean {
   const { resolvedState, resolvedGame } = resolveAliases(stateSlug, gameSlug);
+
+  // Secondary UK nation mirrors (uk-eng, uk-sct, uk-wls, uk-nir) duplicate uk/ national draws
+  if (SECONDARY_STATE_HUBS.has(resolvedState)) {
+    return false;
+  }
+
+  // Regional German & Spanish mirror feeds (keep only unique Catalonia la-grossa on es-cat)
+  if (resolvedState === 'de-by') {
+    return false;
+  }
+  if (resolvedState === 'es-cat' && resolvedGame !== 'la-grossa') {
+    return false;
+  }
+
+  // Canadian Poker Lotto is shared nationwide across on, ac, wc (keep on/poker-lotto canonical; mi/poker-lotto is distinct US)
+  if (resolvedGame === 'poker-lotto' && (resolvedState === 'ac' || resolvedState === 'wc')) {
+    return false;
+  }
 
   // Set For Life exists independently in both UK and Australia
   if (resolvedGame === 'set-for-life') {
@@ -50,16 +78,16 @@ export function shouldIndexGameSubtabs(stateSlug: string, gameSlug: string): boo
     if (resolvedState.startsWith('uk')) return resolvedState === 'uk';
   }
 
-  // Secondary UK nation pages mirror uk/ main draws
-  if (/^uk-(eng|sct|wls|nir)$/.test(resolvedState)) {
-    return false;
-  }
-
   const primaryState = SHARED_MULTI_STATE_PRIMARY[resolvedGame];
   if (!primaryState) {
     return true;
   }
   return resolvedState === primaryState;
+}
+
+/** Subtab alias keeping existing /chart and /history imports backward-compatible. */
+export function shouldIndexGameSubtabs(stateSlug: string, gameSlug: string): boolean {
+  return shouldIndexGameHub(stateSlug, gameSlug);
 }
 
 export interface LiveGameTarget {

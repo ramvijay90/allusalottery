@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { shouldIndexStateHub } from '@/lib/seoIndexing';
 
 interface StateItem {
   _id: string;
@@ -45,7 +46,38 @@ function CountryParamSync({ onSync }: { onSync: (val: string) => void }) {
   const countryParam = searchParams.get('country');
 
   useEffect(() => {
-    onSync(normalizeCountryFilter(countryParam));
+    const syncFromUrl = (rawHash?: string) => {
+      if (countryParam) {
+        onSync(normalizeCountryFilter(countryParam));
+        return;
+      }
+      const hash = rawHash ?? (typeof window !== 'undefined' ? window.location.hash : '');
+      if (hash && hash.toLowerCase().startsWith('#country-')) {
+        const extracted = decodeURIComponent(hash.slice('#country-'.length));
+        onSync(normalizeCountryFilter(extracted));
+        const el = document.getElementById('states');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+
+    syncFromUrl();
+
+    const onHashChange = () => syncFromUrl();
+    const onCountryClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest('a[href*="#country-"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const hashIdx = anchor.href.indexOf('#country-');
+      if (hashIdx >= 0) {
+        syncFromUrl(anchor.href.slice(hashIdx));
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onCountryClick);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onCountryClick);
+    };
   }, [countryParam, onSync]);
 
   return null;
@@ -102,6 +134,7 @@ export default function HomeStatesGrid({ states, abbreviations }: HomeStatesGrid
             return (
               <Link
                 href={`/results/${state.slug}`}
+                rel={shouldIndexStateHub(state.slug) ? undefined : 'nofollow'}
                 key={state._id}
                 prefetch={false}
                 className="group bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#f59e0b]/30 transition-all flex items-center justify-between gap-3"

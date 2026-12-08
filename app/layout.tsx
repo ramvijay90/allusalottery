@@ -102,27 +102,27 @@ export default function RootLayout({
                 LIVE RESULTS
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-red-600 transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=US#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-US" className="hover:text-[#0f172a] transition-colors relative group">
                 USA
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=Canada#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-Canada" className="hover:text-[#0f172a] transition-colors relative group">
                 CANADA
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=Australia#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-Australia" className="hover:text-[#0f172a] transition-colors relative group">
                 AUSTRALIA
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=Europe#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-Europe" className="hover:text-[#0f172a] transition-colors relative group">
                 UK & EUROPE
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=New Zealand#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-NewZealand" className="hover:text-[#0f172a] transition-colors relative group">
                 NEW ZEALAND
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
-              <Link href="/?country=Africa#states" className="hover:text-[#0f172a] transition-colors relative group">
+              <Link href="/#country-Africa" className="hover:text-[#0f172a] transition-colors relative group">
                 AFRICA
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#f59e0b] transition-all group-hover:w-full"></span>
               </Link>
@@ -170,12 +170,12 @@ export default function RootLayout({
               <div>
                 <h4 className="text-white font-black text-sm uppercase tracking-[0.2em] mb-8">Navigation</h4>
                 <ul className="space-y-4 text-slate-400 text-sm font-bold">
-                  <li><Link href="/?country=US#states" className="hover:text-white transition-colors">USA States</Link></li>
-                  <li><Link href="/?country=Canada#states" className="hover:text-white transition-colors">Canada Provinces</Link></li>
-                  <li><Link href="/?country=Australia#states" className="hover:text-white transition-colors">Australia States</Link></li>
-                  <li><Link href="/?country=Europe#states" className="hover:text-white transition-colors">UK &amp; Europe Results</Link></li>
-                  <li><Link href="/?country=New Zealand#states" className="hover:text-white transition-colors">New Zealand Results</Link></li>
-                  <li><Link href="/?country=Africa#states" className="hover:text-white transition-colors">Africa (SA &amp; Nigeria)</Link></li>
+                  <li><Link href="/#country-US" className="hover:text-white transition-colors">USA States</Link></li>
+                  <li><Link href="/#country-Canada" className="hover:text-white transition-colors">Canada Provinces</Link></li>
+                  <li><Link href="/#country-Australia" className="hover:text-white transition-colors">Australia States</Link></li>
+                  <li><Link href="/#country-Europe" className="hover:text-white transition-colors">UK &amp; Europe Results</Link></li>
+                  <li><Link href="/#country-NewZealand" className="hover:text-white transition-colors">New Zealand Results</Link></li>
+                  <li><Link href="/#country-Africa" className="hover:text-white transition-colors">Africa (SA &amp; Nigeria)</Link></li>
                   <li><Link href="/live-results" className="hover:text-white transition-colors">Live Results Feed</Link></li>
                   <li><Link href="/yesterday-results" className="hover:text-white transition-colors">Yesterday&apos;s Results</Link></li>
                   <li><Link href="/calculator" className="hover:text-white transition-colors">Jackpot Tax Calculator</Link></li>

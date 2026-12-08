@@ -56,22 +56,22 @@ export default function MobileMenu() {
             <Link href="/calculator" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               Tax Calculator
             </Link>
-            <Link href="/?country=US#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-US" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               USA States
             </Link>
-            <Link href="/?country=Canada#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-Canada" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               Canada Provinces
             </Link>
-            <Link href="/?country=Australia#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-Australia" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               Australia States
             </Link>
-            <Link href="/?country=Europe#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-Europe" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               UK & Europe Lotteries
             </Link>
-            <Link href="/?country=New Zealand#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-NewZealand" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               New Zealand Lotteries
             </Link>
-            <Link href="/?country=Africa#states" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
+            <Link href="/#country-Africa" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
               Africa (SA &amp; Nigeria)
             </Link>
             <Link href="/lucky-number-generator" onClick={closeMenu} className="hover:text-[#f59e0b] transition-colors border-b border-slate-100 pb-4">
