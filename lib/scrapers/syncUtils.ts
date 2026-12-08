@@ -3,18 +3,18 @@ import Result from '@/models/Result';
 import { normalizeBonusString } from '@/lib/lotteryStatistics';
 
 const MONTH_MAP: Record<string, number> = {
-    jan: 1, january: 1, enero: 1,
-    feb: 2, february: 2, febrero: 2,
-    mar: 3, march: 3, marzo: 3,
-    apr: 4, april: 4, abril: 4,
-    may: 5, mayo: 5,
-    jun: 6, june: 6, junio: 6,
-    jul: 7, july: 7, julio: 7,
-    aug: 8, august: 8, agosto: 8,
-    sep: 9, sept: 9, september: 9, septiembre: 9,
-    oct: 10, october: 10, octubre: 10,
-    nov: 11, november: 11, noviembre: 11,
-    dec: 12, december: 12, diciembre: 12,
+    jan: 1, january: 1, enero: 1, gennaio: 1, gen: 1, janvier: 1, januar: 1, gener: 1,
+    feb: 2, february: 2, febrero: 2, febbraio: 2, février: 2, fevrier: 2, februar: 2, febrer: 2,
+    mar: 3, march: 3, marzo: 3, mars: 3, märz: 3, maerz: 3, març: 3, marc: 3,
+    apr: 4, april: 4, abril: 4, aprile: 4, avril: 4,
+    may: 5, mayo: 5, maggio: 5, mag: 5, mai: 5, maig: 5,
+    jun: 6, june: 6, junio: 6, giugno: 6, giu: 6, juin: 6, juni: 6, juny: 6,
+    jul: 7, july: 7, julio: 7, luglio: 7, lug: 7, juillet: 7, juli: 7, juliol: 7,
+    aug: 8, august: 8, agosto: 8, ago: 8, août: 8, aout: 8, agost: 8,
+    sep: 9, sept: 9, september: 9, septiembre: 9, settembre: 9, set: 9, septembre: 9, setembre: 9,
+    oct: 10, october: 10, octubre: 10, ottobre: 10, ott: 10, octobre: 10, oktober: 10,
+    nov: 11, november: 11, noviembre: 11, novembre: 11,
+    dec: 12, december: 12, diciembre: 12, dicembre: 12, dic: 12, décembre: 12, decembre: 12, dezember: 12, desembre: 12,
 };
 
 function makeValidUtcDate(year: number, month: number, day: number, hourUtc = 12): Date | null {
@@ -37,9 +37,13 @@ function makeValidUtcDate(year: number, month: number, day: number, hourUtc = 12
  * Strictly parses a draw date string from HTML/JSON into a UTC Date (default 12:00 UTC).
  * Returns null if no valid calendar date is found (never defaults to current clock time).
  */
-export function parseDrawDateUtc(rawText: string, hourUtc = 12): Date | null {
+export function parseDrawDateUtc(
+    rawText: string,
+    hourUtc = 12,
+    opts?: { dayFirst?: boolean }
+): Date | null {
     if (!rawText) return null;
-    const text = rawText.replace(/\s+/g, ' ').trim();
+    const text = rawText.replace(/([a-zà-ÿ])([A-ZÀ-Ÿ])/g, '$1 $2').replace(/\s+/g, ' ').trim();
 
     // 1. ISO format: YYYY-MM-DD (highest confidence)
     const iso = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -68,8 +72,8 @@ export function parseDrawDateUtc(rawText: string, hourUtc = 12): Date | null {
         if (dt) return dt;
     }
 
-    // 3. DD Month YYYY (English or Spanish, e.g. "27 November 2026", "26 Nov 2026", "26 noviembre 2026")
-    const dmyWord = text.match(/(\d{1,2})\s+(?:de\s+)?([A-Za-zñÑ]+),?\s+(\d{4})/);
+    // 3. DD Month YYYY (English, Spanish, Italian, French, German, Catalan + ordinals)
+    const dmyWord = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(?:de\s+|d['’])?([A-Za-zÀ-ÿ]+)(?:\s+de|\s+del)?,?\s+(\d{4})/);
     if (dmyWord) {
         const month = MONTH_MAP[dmyWord[2].toLowerCase()];
         if (month) {
@@ -88,16 +92,16 @@ export function parseDrawDateUtc(rawText: string, hourUtc = 12): Date | null {
         }
     }
 
-    // 5. Slash format: MM/DD/YYYY or DD/MM/YYYY fallback
+    // 5. Slash format: MM/DD/YYYY or DD/MM/YYYY depending on region option
     const slash = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
     if (slash) {
         const a = parseInt(slash[1], 10);
         const b = parseInt(slash[2], 10);
         const y = parseInt(slash[3], 10);
-        // Prefer DD/MM if first part > 12, else MM/DD
-        const dt = a > 12
-            ? makeValidUtcDate(y, b, a, hourUtc)
-            : makeValidUtcDate(y, a, b, hourUtc);
+        const preferDayFirst = Boolean(opts?.dayFirst) || a > 12;
+        const dt = preferDayFirst
+            ? (makeValidUtcDate(y, b, a, hourUtc) ?? makeValidUtcDate(y, a, b, hourUtc))
+            : (makeValidUtcDate(y, a, b, hourUtc) ?? makeValidUtcDate(y, b, a, hourUtc));
         if (dt) return dt;
     }
 

@@ -228,6 +228,86 @@ async function fetchNyOfficialLocalDraws(skipRevalidate?: boolean): Promise<Scra
     return items;
 }
 
+async function fetchLotteryNetHtml(url: string, skipRevalidate?: boolean): Promise<string | null> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
+    try {
+        const res = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            },
+            ...(skipRevalidate ? {} : { next: { revalidate: 0 } })
+        });
+        if (!res.ok) return null;
+        return await res.text();
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
+/**
+ * Supplement specific US states with Lottery.net SSR results where LotteryCorner omits
+ * or lags individual draw times (e.g., DC-3/DC-4 11:30pm Night, NJ Pick 6).
+ */
+async function fetchLotteryNetStateSupplement(cleanSlug: string, skipRevalidate?: boolean): Promise<ScrapedGameItem[]> {
+    const items: ScrapedGameItem[] = [];
+
+    if (cleanSlug === 'dc') {
+        const dcConfigs = [
+            { url: 'https://www.lottery.net/district-of-columbia/dc-3/numbers', slug: 'dc-3-11-30pm', name: 'DC-3 11:30pm', expectedLen: 3 },
+            { url: 'https://www.lottery.net/district-of-columbia/dc-4/numbers', slug: 'dc-4-11-30pm', name: 'DC-4 11:30pm', expectedLen: 4 },
+        ];
+        const pages = await Promise.all(dcConfigs.map(cfg => fetchLotteryNetHtml(cfg.url, skipRevalidate)));
+        dcConfigs.forEach((cfg, idx) => {
+            const html = pages[idx];
+            if (!html) return;
+            const $ = cheerio.load(html);
+            $('.resultBox').slice(0, 4).each((_, boxEl) => {
+                const box = $(boxEl);
+                const drawDate = parseDrawDateUtc(box.find('.resultDate').first().text().trim());
+                if (!drawDate) return;
+                box.find('.drawTime').each((__, dtEl) => {
+                    const label = $(dtEl).find('strong').first().text().trim() || $(dtEl).text().trim();
+                    if (!/night/i.test(label)) return;
+                    const ul = $(dtEl).find('ul.balls').length ? $(dtEl).find('ul.balls').first() : $(dtEl).nextAll('ul.balls').first();
+                    const nums = ul.find('li:not(.lucky-sum)')
+                        .map((___, li) => $(li).text().trim())
+                        .get()
+                        .filter(v => /^\d+$/.test(v))
+                        .map(v => String(parseInt(v, 10)));
+                    if (nums.length === cfg.expectedLen) {
+                        items.push({ name: cfg.name, slug: cfg.slug, numbers: nums, drawDate });
+                    }
+                });
+            });
+        });
+    } else if (cleanSlug === 'nj') {
+        const html = await fetchLotteryNetHtml('https://www.lottery.net/new-jersey/pick-6/numbers', skipRevalidate);
+        if (html) {
+            const $ = cheerio.load(html);
+            $('.resultBox').slice(0, 4).each((_, boxEl) => {
+                const box = $(boxEl);
+                const drawDate = parseDrawDateUtc(box.find('.resultDate').first().text().trim());
+                if (!drawDate) return;
+                const nums = box.find('ul.balls').first().find('li:not(.lucky-sum)')
+                    .map((__, li) => $(li).text().trim())
+                    .get()
+                    .filter(v => /^\d+$/.test(v))
+                    .map(v => String(parseInt(v, 10)));
+                if (nums.length === 6) {
+                    items.push({ name: 'Pick 6', slug: 'pick-6', numbers: nums, drawDate });
+                }
+            });
+        }
+    }
+
+    return items;
+}
+
 /**
  * Scrape all games for a single US state from LotteryCorner (100% Free SSR HTML, no Cloudflare block).
  */
@@ -359,6 +439,21 @@ export async function scrapeStateFromLotteryUsa(
                     }
                 } else {
                     parsedGames.push(off);
+                }
+            }
+        }
+
+        // Supplement DC Night (11:30pm) draws and NJ Pick 6 from Lottery.net
+        if (cleanSlug === 'dc' || cleanSlug === 'nj') {
+            const supplement = await fetchLotteryNetStateSupplement(cleanSlug, opts?.skipRevalidate);
+            for (const sup of supplement) {
+                const idx = parsedGames.findIndex(g => g.slug === sup.slug);
+                if (idx >= 0) {
+                    if (sup.drawDate.getTime() >= parsedGames[idx].drawDate.getTime()) {
+                        parsedGames[idx] = { ...parsedGames[idx], ...sup, jackpot: parsedGames[idx].jackpot };
+                    }
+                } else {
+                    parsedGames.push(sup);
                 }
             }
         }

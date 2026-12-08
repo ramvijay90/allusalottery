@@ -88,6 +88,245 @@ function extractBallsFromUl($: cheerio.CheerioAPI, root: any): { numbers: string
     return { numbers, bonusParts };
 }
 
+async function fetchEuHtml(url: string, timeoutMs = 7000): Promise<string | null> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const res = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.9,it;q=0.8,de;q=0.8,es;q=0.8',
+            },
+            next: { revalidate: 0 }
+        });
+        if (!res.ok) return null;
+        return await res.text();
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
+async function scrapeSupplementaryEuropeFeeds(parsedItems: ParsedGameItem[]): Promise<void> {
+    await Promise.allSettled([
+        // 1. Scottish Children's Lottery (uk-sct)
+        (async () => {
+            const html = await fetchEuHtml('https://www.scottishchildrenslottery.com/results');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            $('table tbody tr, tr[class^="row-"]').slice(0, 6).each((_, tr) => {
+                const tds = $(tr).find('td');
+                if (tds.length < 7) return;
+                const drawDate = parseDrawDateUtc(tds.eq(0).text().trim(), 12, { dayFirst: true });
+                if (!drawDate) return;
+                const mainNums: string[] = [];
+                for (let i = 1; i <= 5; i++) {
+                    const v = tds.eq(i).text().trim();
+                    if (/^\d+$/.test(v)) mainNums.push(String(parseInt(v, 10)));
+                }
+                const bonus = tds.eq(6).text().trim();
+                if (mainNums.length === 5) {
+                    parsedItems.push({
+                        targetSlug: 'scottish-childrens-lottery',
+                        stateSlugs: ['uk-sct'],
+                        name: "Scottish Children's Lottery",
+                        drawDate,
+                        numbers: mainNums,
+                        bonusBall: /^\d+$/.test(bonus) ? String(parseInt(bonus, 10)) : undefined,
+                    });
+                }
+            });
+        })(),
+
+        // 2. UK Lotto HotPicks (uk.lottonumbers.com SSR table)
+        (async () => {
+            const html = await fetchEuHtml('https://uk.lottonumbers.com/lotto-hotpicks/results');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            const ukStates = ['uk', 'uk-eng', 'uk-sct', 'uk-wls', 'uk-nir'];
+            $('ul.balls').has('li.ball-round-1').slice(0, 5).each((_, ul) => {
+                const row = $(ul).closest('tr');
+                const dateTxt = (row.length ? row.find('td').first().text() : $(ul).parent().prev().text()).replace(/\s+/g, ' ').trim();
+                const drawDate = parseDrawDateUtc(dateTxt, 12, { dayFirst: true });
+                if (!drawDate) return;
+                const nums = $(ul).find('li.ball-round-1')
+                    .map((__, li) => $(li).text().trim())
+                    .get()
+                    .filter(v => /^\d+$/.test(v))
+                    .map(v => String(parseInt(v, 10)));
+                if (nums.length === 6) {
+                    parsedItems.push({
+                        targetSlug: 'lotto-hotpicks',
+                        stateSlugs: ukStates,
+                        name: 'Lotto HotPicks',
+                        drawDate,
+                        numbers: nums,
+                    });
+                }
+            });
+        })(),
+
+        // 3. Italy 10eLotto
+        (async () => {
+            const html = await fetchEuHtml('https://www.estrazionedellotto.it/10elotto');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            const card = $('.lottoDraws').first();
+            const heading = card.prevAll('h2, h3').first().find('strong').text().trim() || $('h2 strong').first().text().trim();
+            const drawDate = parseDrawDateUtc(heading, 19, { dayFirst: true });
+            if (!drawDate) return;
+            const nums = card.find('ul.ballRow li.ball')
+                .map((_, li) => $(li).text().trim())
+                .get()
+                .filter(v => /^\d+$/.test(v))
+                .map(v => String(parseInt(v, 10)));
+            const oro = card.find('.altStats').first().find('.goldenBall').first().text().trim();
+            if (nums.length >= 10) {
+                parsedItems.push({
+                    targetSlug: '10elotto',
+                    stateSlugs: ['it'],
+                    name: '10eLotto',
+                    drawDate,
+                    numbers: nums.slice(0, 20),
+                    bonusBall: /^\d+$/.test(oro) ? `Numero Oro: ${parseInt(oro, 10)}` : undefined,
+                });
+            }
+        })(),
+
+        // 4. Italy SiVinceTutto
+        (async () => {
+            const html = await fetchEuHtml('https://www.estrazionedellotto.it/sivincetutto');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            const card = $('.lottoDraws').first();
+            const heading = card.prevAll('h2, h3').first().find('strong').text().trim() || $('h2 strong').first().text().trim();
+            const drawDate = parseDrawDateUtc(heading, 20, { dayFirst: true });
+            if (!drawDate) return;
+            const nums = card.find('ul.ballRow li.ball')
+                .map((_, li) => $(li).text().trim())
+                .get()
+                .filter(v => /^\d+$/.test(v))
+                .map(v => String(parseInt(v, 10)));
+            if (nums.length === 6) {
+                parsedItems.push({
+                    targetSlug: 'sivincetutto',
+                    stateSlugs: ['it'],
+                    name: 'SiVinceTutto',
+                    drawDate,
+                    numbers: nums,
+                });
+            }
+        })(),
+
+        // 5. Italy MillionDAY (first card = latest draw of day)
+        (async () => {
+            const html = await fetchEuHtml('https://www.estrazionedellotto.it/million-day/risultati-millionday');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            const card = $('.lottoDraws').first();
+            const drawDate = parseDrawDateUtc(card.find('strong').first().text().trim(), 20, { dayFirst: true });
+            if (!drawDate) return;
+            const rows = card.find('ul.ballRow');
+            const mainNums = rows.eq(0).find('li.ball')
+                .map((_, li) => $(li).text().trim())
+                .get()
+                .filter(v => /^\d+$/.test(v))
+                .map(v => String(parseInt(v, 10)));
+            const extraNums = rows.eq(1).find('li.ball')
+                .map((_, li) => $(li).text().trim())
+                .get()
+                .filter(v => /^\d+$/.test(v))
+                .map(v => String(parseInt(v, 10)));
+            if (mainNums.length === 5) {
+                parsedItems.push({
+                    targetSlug: 'millionday',
+                    stateSlugs: ['it'],
+                    name: 'MillionDAY',
+                    drawDate,
+                    numbers: mainNums,
+                    bonusBall: extraNums.length > 0 ? `Extra: ${extraNums.join(', ')}` : undefined,
+                });
+            }
+        })(),
+
+        // 6. Italy VinciCasa
+        (async () => {
+            const html = await fetchEuHtml('https://www.estrazionedellotto.it/vinci-casa/risultati-vinci-casa');
+            if (!html) return;
+            const $ = cheerio.load(html);
+            $('.lottoDraws').slice(0, 6).each((_, cardEl) => {
+                const card = $(cardEl);
+                const drawDate = parseDrawDateUtc(card.find('strong').first().text().trim(), 20, { dayFirst: true });
+                if (!drawDate) return;
+                const nums = card.find('ul.ballRow li.ball')
+                    .map((__, li) => $(li).text().trim())
+                    .get()
+                    .filter(v => /^\d+$/.test(v))
+                    .map(v => String(parseInt(v, 10)));
+                if (nums.length === 5) {
+                    parsedItems.push({
+                        targetSlug: 'vincicasa',
+                        stateSlugs: ['it'],
+                        name: 'VinciCasa',
+                        drawDate,
+                        numbers: nums,
+                    });
+                }
+            });
+        })(),
+
+        // 7. Germany GlücksSpirale (official Lotto Schleswig-Holstein JSON payload)
+        (async () => {
+            const html = await fetchEuHtml('https://www.lotto-sh.de/gluecksspirale/gewinnzahlen', 8500);
+            if (!html) return;
+            const normalized = html.replace(/\\+"/g, '"');
+            const m = normalized.match(/"lottery_identifier":"gluecksspirale"[\s\S]{0,300}?"drawing_time":"(20\d{2}-\d{2}-\d{2})T[^"]+"[\s\S]{0,400}?"ticket_numbers":\["(\d{7})"\],"tier":7/);
+            if (!m) return;
+            const drawDate = parseDrawDateUtc(m[1], 19);
+            if (!drawDate) return;
+            parsedItems.push({
+                targetSlug: 'glucksspirale',
+                stateSlugs: ['eu-de', 'de-by'],
+                name: 'GlücksSpirale',
+                drawDate,
+                numbers: m[2].split(''),
+            });
+        })(),
+
+        // 8. Catalonia La Grossa del Divendres / Superdivendres (La Vanguardia latest article)
+        (async () => {
+            const indexHtml = await fetchEuHtml('https://www.lavanguardia.com/loterias');
+            if (!indexHtml) return;
+            const $idx = cheerio.load(indexHtml);
+            const grossaHref = $idx('a')
+                .map((_, a) => $idx(a).attr('href'))
+                .get()
+                .find(h => h && /\/loterias\/.*grossa.*\.html/i.test(h));
+            if (!grossaHref) return;
+            const artUrl = grossaHref.startsWith('http') ? grossaHref : `https://www.lavanguardia.com${grossaHref}`;
+            const artHtml = await fetchEuHtml(artUrl);
+            if (!artHtml) return;
+            const $art = cheerio.load(artHtml);
+            const bodyText = $art('body').text().replace(/\s+/g, ' ').trim();
+            const headline = `${$art('h1').first().text()} ${$art('title').text()} ${artUrl}`;
+            const drawDate = parseDrawDateUtc(headline, 19);
+            const resMatch = bodyText.match(/Resultado(?:\s+de)?\s+(?:la\s+)?Grossa(?:\s+del)?\s+(?:super)?divendres[^0-9]{0,40}(\d{5})/i);
+            if (drawDate && resMatch) {
+                parsedItems.push({
+                    targetSlug: 'la-grossa',
+                    stateSlugs: ['es-cat'],
+                    name: 'La Grossa de Catalunya',
+                    drawDate,
+                    numbers: resMatch[1].split(''),
+                });
+            }
+        })(),
+    ]);
+}
+
 export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
     const parsedItems: ParsedGameItem[] = [];
 
@@ -119,7 +358,7 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
                     const isKeno = feed.url.includes('keno');
                     const isViking = feed.url.includes('viking-lotto');
                     const hourUtc = isKeno ? (/midi/i.test(headerText) ? 13 : 20) : 12;
-                    const drawDate = parseDrawDateUtc(headerText, hourUtc);
+                    const drawDate = parseDrawDateUtc(headerText, hourUtc, { dayFirst: true });
                     if (!drawDate) return;
 
                     const drawRow = $(trEl).next('tr');
@@ -285,7 +524,10 @@ export async function scrapeEuropeLotteries(): Promise<EuropeScrapeResult> {
         }
     });
 
-    await Promise.allSettled(fetchPromises);
+    await Promise.allSettled([
+        ...fetchPromises,
+        scrapeSupplementaryEuropeFeeds(parsedItems),
+    ]);
 
     if (parsedItems.length === 0) {
         return {

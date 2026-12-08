@@ -314,13 +314,15 @@ export function parseLotteryCanadaPage(html: string, target: LcTarget): ParsedCa
 
     if (target.parser === 'list_digits' || target.parser === 'list_twodigit' || target.parser === 'list_7char' || target.parser === 'list_mini' || target.parser === 'list_astro') {
         if (target.parser === 'list_mini') {
-            // Also parse "Latest Draw - <Date>" header block if present above .list-group-item
-            const latestLink = $('strong:contains("Latest Draw")').first();
-            const dLatest = parseDrawDateUtc(latestLink.text());
+            const headerTxt = ($('h1.lottery-name').first().text() || $('strong:contains("Latest Draw")').first().text())
+                .replace(/\s+/g, ' ')
+                .trim();
+            const dLatest = parseDrawDateUtc(headerTxt);
             if (dLatest) {
-                const latestBadges = latestLink.closest('.panel, .card, .well, section, div').parent()
-                    .find('.badge.bg-number').slice(0, 6)
-                    .map((_, s) => $(s).text().trim()).get()
+                const latestBadges = $('.well .badge.bg-number.lotcan-label, .badge.bg-number')
+                    .slice(0, 6)
+                    .map((_, s) => $(s).text().trim())
+                    .get()
                     .filter(t => /^\d+$/.test(t))
                     .map(t => String(parseInt(t, 10)));
                 if (latestBadges.length === 6) {
@@ -376,17 +378,81 @@ export function parseLotteryCanadaPage(html: string, target: LcTarget): ParsedCa
     return items;
 }
 
+function parseLottonumbersWc(llHtml: string | null, pokerHtml: string | null): ParsedCanadaAddonItem[] {
+    const items: ParsedCanadaAddonItem[] = [];
+
+    if (llHtml) {
+        const $ = cheerio.load(llHtml);
+        $('.multiGameBlock').slice(0, 6).each((_, block) => {
+            const rawDate = $(block).prev().text().replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+            const drawDate = parseDrawDateUtc(rawDate);
+            if (!drawDate) return;
+            const mainBalls = normalizeIntTokens(
+                $(block).children('ul.balls').first().find('li.ball:not(.bonus-ball)').map((__, li) => $(li).text().trim()).get()
+            );
+            if (mainBalls.length === 5) {
+                items.push({
+                    stateSlug: 'wc',
+                    targetSlug: 'lightning-lotto',
+                    name: 'Lightning Lotto',
+                    drawDate,
+                    numbers: mainBalls,
+                });
+            }
+        });
+    }
+
+    if (pokerHtml) {
+        const $ = cheerio.load(pokerHtml);
+        const regionMap: Record<string, { stateSlug: string; targetSlug: string; name: string }> = {
+            'western canada': { stateSlug: 'wc', targetSlug: 'poker-lotto', name: 'Poker Lotto' },
+            'atlantic canada': { stateSlug: 'ac', targetSlug: 'poker-lotto', name: 'Poker Lotto' },
+            'quebec': { stateSlug: 'qc', targetSlug: 'lotto-poker', name: 'Lotto Poker' },
+            'ontario': { stateSlug: 'on', targetSlug: 'poker-lotto', name: 'Poker Lotto' },
+        };
+        $('strong').each((_, el) => {
+            const label = $(el).text().replace(/\s+/g, ' ').trim().toLowerCase();
+            const meta = regionMap[label];
+            if (!meta) return;
+            const nextEl = $(el).nextAll('p, ul.balls').first();
+            if (!nextEl.is('ul.balls')) return;
+            const cards = nextEl.find('li.pokerCard')
+                .map((__, li) => $(li).clone().children('span').remove().end().text().trim().toUpperCase())
+                .get()
+                .filter(c => /^(?:[2-9]|10|[JQKA])$/.test(c));
+            if (cards.length !== 5) return;
+
+            const cardParent = $(el).closest('div').parent();
+            const href = cardParent.find('.linkArea a[href*="/poker-lotto/numbers/"], a[href*="/poker-lotto/numbers/"]').first().attr('href') || '';
+            const hrefDate = href.match(/(\d{4}-\d{2}-\d{2})/)?.[1] || '';
+            const prevDateTxt = cardParent.prev().text().replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+            const drawDate = parseDrawDateUtc(hrefDate || prevDateTxt);
+            if (drawDate) {
+                items.push({
+                    stateSlug: meta.stateSlug,
+                    targetSlug: meta.targetSlug,
+                    name: meta.name,
+                    drawDate,
+                    numbers: cards,
+                });
+            }
+        });
+    }
+
+    return items;
+}
+
 export async function scrapeCanadaProvincialAddons(mainHtml?: string): Promise<CanadaAddonScrapeResult> {
     const errors: string[] = [];
     const rawItems: ParsedCanadaAddonItem[] = [];
 
-    // 1. Reuse or fetch LotteryExtreme main page + DailyKeno numbers (for live Encore Midday)
-    const [leHtml, dkHtml, wclcLl, wclcPick, ...lcPages] = await Promise.all([
-        mainHtml ? Promise.resolve(mainHtml) : fetchHtmlFast('https://www.lotteryextreme.com/canada/', 3500),
-        fetchHtmlFast('https://www.lotteryextreme.com/canada/dailykeno-numbers', 3500),
-        fetchHtmlFast('https://www.wclc.com/winning-numbers/lightning-lotto-extra.htm', 3500),
-        fetchHtmlFast('https://www.wclc.com/winning-numbers/pick-games-extra.htm', 3500),
-        ...LC_TARGETS.map(t => fetchHtmlFast(t.url, 3500))
+    // 1. Reuse or fetch LotteryExtreme main page, DailyKeno numbers, and ca.lottonumbers WCLC pages
+    const [leHtml, dkHtml, wcLlHtml, wcPokerHtml, ...lcPages] = await Promise.all([
+        mainHtml ? Promise.resolve(mainHtml) : fetchHtmlFast('https://www.lotteryextreme.com/canada/', 7000),
+        fetchHtmlFast('https://www.lotteryextreme.com/canada/dailykeno-numbers', 7000),
+        fetchHtmlFast('https://ca.lottonumbers.com/western-canada/lightning-lotto/numbers', 7000),
+        fetchHtmlFast('https://ca.lottonumbers.com/poker-lotto/numbers', 7000),
+        ...LC_TARGETS.map(t => fetchHtmlFast(t.url, 7000))
     ]);
 
     if (leHtml) {
@@ -417,7 +483,7 @@ export async function scrapeCanadaProvincialAddons(mainHtml?: string): Promise<C
         });
     }
 
-    rawItems.push(...parseWclcLightningAndPick(wclcLl, wclcPick));
+    rawItems.push(...parseLottonumbersWc(wcLlHtml, wcPokerHtml));
 
     lcPages.forEach((html, idx) => {
         const target = LC_TARGETS[idx];
